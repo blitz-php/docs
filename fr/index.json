@@ -9,6 +9,7 @@
     "Démarrer": {
         "Installation": "/docs/{version}/installation",
         "Configuration": "/docs/{version}/configuration",
+        "Développement avec l'IA": "/docs/{version}/ai",
         "Structure des dossiers": "/docs/{version}/structure",
         "Frontend": "/docs/{version}/frontend",
         "Déploiement": "/docs/{version}/deploiement"
@@ -39,6 +40,7 @@
     },
     "Elements avancés" : {
         "Gestion du cache" : "/docs/{version}/cache",
+        "Utilisation des collections" : "/docs/{version}/collections",
         "Les contrats": "/docs/{version}/contrats",
         "Système d'évènements" : "/docs/{version}/evenements",
         "Stockage des fichiers" : "/docs/{version}/fichiers",
@@ -46,7 +48,7 @@
         "Envoi d'email" : "/docs/{version}/email",
         "Négociation de contenu" : "/docs/{version}/negociation",
         "API REST" : "/docs/{version}/rest",
-        "Tests unitaire" : "/docs/{version}/tests",
+        "File d'attente" : "/docs/{version}/file-d-attente",
         "Planification des tâches": "/docs/{version}/planification-des-taches"
     },
     "Sécurité" : {
@@ -55,6 +57,7 @@
         "Hashage" : "/docs/{version}/hashage",
         "Protection CSRF": "/docs/{version}/csrf",
         "CORS": "/docs/{version}/cors",
+        "Limitation des requêtes" : "/docs/{version}/limitation-des-requetes",
         "Middlewares de sécurité": "/docs/{version}/middlewares-de-securite"
     },
     "Base de données" : {
@@ -62,6 +65,7 @@
         "Travailler avec la bdd": "/docs/{version}/travailler-avec-la-bdd",
         "Query Builder": "/docs/{version}/query-builder",
         "Repositories": "/docs/{version}/repositories",
+        "Pagination": "/docs/{version}/pagination",
         "Migrations": "/docs/{version}/migrations",
         "Seeders": "/docs/{version}/seeders"
     },
@@ -70,6 +74,7 @@
         "Relations": "/docs/{version}/wolke-relations",
         "Collections": "/docs/{version}/wolke-collections",
         "Mutateurs et casts": "/docs/{version}/wolke-mutateurs",
+        "Ressources API": "/docs/{version}/wolke-ressources",
         "Sérialisation": "/docs/{version}/wolke-serialisation"
     },
     "Schild - Auth": {
@@ -92,6 +97,21 @@
         "Créer une commande": "/docs/{version}/klinge-creer-une-commande",
         "References des méthodes": "/docs/{version}/klinge-methodes"
     },
+    "Intelligence artificielle": {
+        "Démarrer": "/docs/{version}/ai",
+        "AI SDK": "/docs/{version}/ai-sdk",
+        "Lotse": "/docs/{version}/lotse"
+    },
+    "Tests et débogage": {
+        "Démarrer": "/docs/{version}/tests-et-debug",
+        "Tests unitaire" : "/docs/{version}/tests",
+        "Test HTTP": "/docs/{version}/test-http",
+        "Test Console": "/docs/{version}/test-console",
+        "Test Navigateur": "/docs/{version}/test-navigateur",
+        "Base de données": "/docs/{version}/test-de-base-de-donnees",
+        "Mocking": "/docs/{version}/mocking",
+        "Débogage": "/docs/{version}/debug"
+    },
     "Classes utilitaires": {
         "Arr": "/docs/{version}/arr",
         "Collection": "/docs/{version}/collection",
@@ -111,7 +131,8 @@
     },
     "Packages officiels": {
         "Client HTTP": "/docs/{version}/client-http",
-		"Paramètres": "/docs/{version}/parametres"
+		"Paramètres": "/docs/{version}/parametres",
+		"Vollmacht": "/docs/{version}/vollmacht"
     },
     "Packages adaptés": {
         "Inertia": "/docs/{version}/inertia",
