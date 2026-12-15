@@ -328,6 +328,23 @@ cache()->remember('users', $seconds, function () {
 });
 ```
 
+<a name="verrous-atomiques"></a>
+## Verrous atomiques
+
+Vous pouvez également acquérir des verrous atomiques et limiter la concurrence directement depuis votre instance de cache grâce aux méthodes `lock()`, `restoreLock()`, `withoutOverlapping()` et `funnel()`, qui s'appuient sur le pilote de cache configuré :
+
+```php
+cache()->lock('commande:'.$id, 10)->get(function () {
+    // Exécution protégée contre les conditions de concurrence...
+});
+
+cache()->withoutOverlapping('sync:catalogue', function () {
+    // Une seule exécution à la fois...
+}, lockFor: 120, waitFor: 5);
+```
+
+Consultez la documentation dédiée aux [Verrous atomiques](/docs/{version}/verrous) pour découvrir l'ensemble des fonctionnalités (`lock()`, `block()`, `refresh()`, `restoreLock()`, `withoutOverlapping()`, `funnel()`).
+
 <a name="ajout-de-gestionnaires-de-cache-personnalises"></a>
 ## Ajout de gestionnaire de cache personnalisés
 
