@@ -48,20 +48,24 @@ php klinge serve --host=0.0.0.0 --port=8080
 <a name="about"></a>
 ### `about`
 
-Affiche un récapitulatif général de votre application (Environnement, Cache, Gestionnaires actifs pour le cache, les logs, les e-mails et la session).
+Affiche un récapitulatif général de votre application réparti en plusieurs sections :
+- **Environnement** : nom de l'application, version de BlitzPHP et de PHP, environnement, mode debug, URL, fuseau horaire, locale, route Health Check (`/up`).
+- **Cache** : cache de configuration, localisateur de fichiers, vues compilées et statut d'OPcache.
+- **Gestionnaires** : cache actif (incluant la chaîne failover le cas échéant), verrous atomiques (`lock`), logs, mail, session et base de données active.
+- **Mode Worker** : état FrankenPHP (`ACTIF`, `INSTALLE` ou `NON INSTALLE`), nombre de services persistants et état du ramasse-miettes forcé.
 
 <div class="overflow-auto">
 
 Option | Description
 ------ | -----------
-`--only` | Filtre les sections à afficher (séparées par des virgules, ex: `environnement,cache`)
-`--json` | Formate la sortie en JSON
+`--only` | Filtre les sections à afficher (séparées par des virgules, ex: `environnement,cache,mode_worker`)
+`--json` | Formate strictement la sortie en JSON
 
 </div>
 
 ```bash
 php klinge about
-php klinge about --only=environnement --json
+php klinge about --only=environnement,mode_worker --json
 ```
 
 > **Note**  

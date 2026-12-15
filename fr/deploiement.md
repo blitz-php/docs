@@ -347,3 +347,54 @@ La mise en cache des chemins d'accès aux fichiers trouvés par le localisateur 
 
 Voir [la mise en cache du localisateur de fichiers](/docs/{version}/autoloader#mise-en-cache-du-localisateur-de-fichiers).
 
+<a name="verification-de-sante"></a>
+## Vérification de santé (Health Check)
+
+BlitzPHP enregistre automatiquement une route de diagnostic de disponibilité sur `/up` (méthodes `GET` et `HEAD`), idéale pour vos load balancers, Docker (`HEALTHCHECK`), Kubernetes ou systèmes de supervision.
+
+Lorsque tout fonctionne, la route retourne un code HTTP **200 OK** avec une page HTML ou une réponse JSON si la requête attend du JSON (`Accept: application/json`) :
+
+```json
+{
+    "status": "up",
+    "timestamp": "2026-12-15T21:00:00+00:00",
+    "duration_ms": 0.42
+}
+```
+
+### Sondes personnalisées
+
+Vous pouvez brancher vos propres vérifications (base de données, Redis, service externe) de deux façons :
+
+1. En écoutant l'événement `'health:diagnosing'` (une exception levée fera retourner un code **503 Service Unavailable**).
+2. En enregistrant des sondes nommées via `HealthCheckController::check()` :
+
+```php
+use BlitzPHP\Controllers\HealthCheckController;
+
+HealthCheckController::check('database', function (): bool {
+    return service('database')->ping();
+});
+
+HealthCheckController::check('cache', function (): bool {
+    return cache()->ping();
+});
+```
+
+Si une sonde retourne `false` ou lève une exception, la route répond avec un statut **503** et `'status' => 'down'` (avec le détail par sonde dans `'checks'`).
+
+### Personnalisation de l'URI
+
+Vous pouvez modifier ou désactiver cette route dans `app/Config/routing.php` :
+
+```php
+// Changer l'URI de la route santé
+'health_route' => '/healthz',
+
+// Ou désactiver l'enregistrement automatique
+'health_route' => false,
+```
+
+> **Note**  
+> Si vous déclarez manuellement une route sur `/up` dans `app/Config/routes.php`, celle-ci reste toujours prioritaire.
+
