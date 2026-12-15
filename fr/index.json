@@ -12,7 +12,8 @@
         "Développement avec l'IA": "/docs/{version}/ai",
         "Structure des dossiers": "/docs/{version}/structure",
         "Frontend": "/docs/{version}/frontend",
-        "Déploiement": "/docs/{version}/deploiement"
+        "Déploiement": "/docs/{version}/deploiement",
+        "Mode Worker": "/docs/{version}/mode-worker"
     },
     "Concepts du framework": {
         "Cycle de vie": "/docs/{version}/cycle-de-vie",
