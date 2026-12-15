@@ -212,6 +212,33 @@ $value = Cache::remember('users', $seconds, function () {
 
 Si l'élément n'existe pas dans le cache, la closure transmise à la méthode `remember` sera exécutée et son résultat sera placé dans le cache.
 
+<a name="stale-while-revalidate"></a>
+#### Stale-While-Revalidate (`flexible`)
+
+Avec `remember()`, un utilisateur subit le temps de recalcul dès que la donnée expire. Pour des données coûteuses qui tolèrent une brève fraîcheur approximative, le modèle *Stale-While-Revalidate* fourni par `flexible()` permet de servir immédiatement une valeur légèrement périmée tout en planifiant son rafraîchissement en arrière-plan via [`defer()`](/docs/{version}/fonctions#fn-defer) après l'envoi de la réponse HTTP :
+
+```php
+$users = cache()->flexible('users', [5, 10], function () {
+    return service('database')->table('users')->all();
+});
+```
+
+Le tableau passé en deuxième argument définit deux durées (en secondes, `DateInterval` ou `DateTimeInterface`) :
+1. **Durée de fraîcheur** (`5` s) : la valeur est renvoyée directement sans recalcul.
+2. **Durée totale de conservation / grâce** (`10` s) : entre `5` s et `10` s, l'ancienne valeur est renvoyée immédiatement au client et un recalcul protégé par un [verrou atomique](/docs/{version}/verrous) est exécuté en différé après la réponse. Passé `10` s, la valeur est expirée et recalculée de manière synchrone.
+
+Vous pouvez également configurer le verrou ou forcer le rafraîchissement même en cas d'erreur HTTP via les 4e et 5e paramètres :
+
+```php
+$users = cache()->flexible(
+    'users',
+    [5, 60],
+    fn () => service('database')->table('users')->all(),
+    lock: ['seconds' => 10],
+    alwaysDefer: true,
+);
+```
+
 <a name="recuperer-et-supprimer"></a>
 #### Récupérer et supprimer
 
@@ -347,6 +374,36 @@ Consultez la documentation dédiée aux [Verrous atomiques](/docs/{version}/verr
 
 <a name="ajout-de-gestionnaires-de-cache-personnalises"></a>
 ## Ajout de gestionnaire de cache personnalisés
+
+<a name="bascule-automatique-failover"></a>
+## Bascule automatique (Failover)
+
+Le gestionnaire `failover` assure une haute disponibilité du cache : à la différence de `fallback_handler` (qui ne s'applique qu'à l'initialisation initiale), `failover` intercepte **chaque opération** (`get`, `set`, `delete`, `increment`, etc.) et bascule dynamiquement sur le gestionnaire suivant de la chaîne si le gestionnaire principal échoue en cours d'exécution.
+
+Configurez `handler` à `'failover'` et listez les gestionnaires par ordre de priorité dans `app/Config/cache.php` :
+
+```php
+return [
+    'handler' => env('cache.handler', 'failover'),
+
+    'failover' => [
+        'handlers' => [
+            'redis',
+            'file',
+        ],
+    ],
+];
+```
+
+Lorsqu'un gestionnaire échoue et qu'une bascule se produit :
+- BlitzPHP journalise un avertissement et émet l'événement `'cache:failed_over'` (avec `'handler'` et `'exception'`).
+- Vous pouvez aussi enregistrer un callback directement sur l'instance :
+
+```php
+cache()->onFailover(function (string $handler, Throwable $e): void {
+    logger()->warning("Cache failover depuis {$handler} : {$e->getMessage()}");
+});
+```
 
 <a name="mise-en-oeuvre-du-gestionnaire"></a>
 ### Mise en œuvre du gestionnaire
