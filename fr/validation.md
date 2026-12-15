@@ -3,10 +3,11 @@ title: Validation des données
 ---
 
 <a name="introduction"></a>
+
 ## Introduction
 
 > **Note**  
-> Le système de validation de BlitzPHP hérite directement du package <a href="https://github.com/dimtrovich/validation" target="_blank">Dimtrovich\Validation</a> qui fourni <a href="https://laravel.com/docs/validation" target="_blank">le système de validation de Laravel</a> de manière autonome. Vous trouverez donc la majeure partie des règles fournis par Laravel et bien d'autres. 
+> Le système de validation de BlitzPHP hérite directement du package <a href="https://github.com/dimtrovich/validation" target="_blank">Dimtrovich\Validation</a> qui fourni <a href="https://laravel.com/docs/validation" target="_blank">le système de validation de Laravel</a> de manière autonome. Vous trouverez donc la majeure partie des règles fournis par Laravel et bien d'autres.
 
 BlitzPHP fournit une classe de validation des données complète qui permet de minimiser la quantité de code que vous écrivez.
 
@@ -16,20 +17,22 @@ BlitzPHP comprend une grande variété de règles de validation pratiques que vo
 > Si vous utilisez habituellement le framework Laravel, vous seriez alaise avec le système de validation de BlitzPHP car il est fortement inspiré de <a href="https://laravel.com/docs/validation" target="_blank">Illuminate\Validation</a>
 
 <a name="demarrage-rapide"></a>
+
 ## Démarrage rapide
 
 Pour découvrir les fonctionnalités de validation, examinons un exemple complet de validation d'un formulaire et d'affichage des messages d'erreur à l'intention de l'utilisateur. En lisant cet aperçu de haut niveau, vous serez en mesure d'acquérir une bonne compréhension générale de la façon de valider les données des requêtes entrantes à l'aide de BlitzPHP.
 
 <a name="definir-les-routes"></a>
+
 ### Définir les routes
 
 Tout d'abord, supposons que nous ayons défini les routes suivantes dans notre fichier `app/Config/routes.php` :
 
 ```php
-<?php 
+<?php
 use App\Controllers\PostController;
 use BlitzPHP\Facades\Route;
- 
+
 Route::get('/post/create', [PostController::class, 'create']);
 Route::post('/post', [PostController::class, 'store']);
 ```
@@ -37,15 +40,16 @@ Route::post('/post', [PostController::class, 'store']);
 La route `GET` affichera un formulaire permettant à l'utilisateur de créer un nouvel article de blog, tandis que la route `POST` enregistrera le nouvel article de blog dans la base de données.
 
 <a name="creation-du-controleur"></a>
+
 ### Création du contrôleur
 
 Ensuite, examinons un simple contrôleur qui gère les requêtes entrantes vers ces routes. Nous laisserons la méthode `store` vide pour l'instant :
 
 ```php
 <?php
- 
+
 namespace App\Controllers;
- 
+
 class PostController extends Controller
 {
     /**
@@ -55,22 +59,23 @@ class PostController extends Controller
     {
         return view('post/create');
     }
- 
+
     /**
      * Enregistrer un nouvel article de blog.
      */
     public function store()
     {
         // Valider et enregistrer l'article de blog...
- 
+
         $post = /** ... */
- 
+
         return redirect()->route('post.show', ['post' => $post->id]);
     }
 }
 ```
 
 <a name="redaction-de-la-logique-de-validation"></a>
+
 ### Rédaction de la logique de validation
 
 Nous sommes maintenant prêts à compléter notre méthode store avec la logique de validation du nouvel article de blog. Pour ce faire, nous utiliserons la méthode `validate()` fournie par l'objet `BlitzPHP\Http\Request`. Si les règles de validation sont acceptées, votre code continuera à s'exécuter normalement ; cependant, si la validation échoue, une exception `BlitzPHP\Validation\ValidationException` sera levée et la réponse d'erreur appropriée sera automatiquement renvoyée à l'utilisateur.
@@ -89,9 +94,9 @@ public function store()
         'title' => 'required|unique:posts|max:255',
         'body'  => 'required',
     ]);
- 
+
     // L'article de blog est valable...
- 
+
     return redirect('/posts');
 }
 ```
@@ -127,6 +132,7 @@ $this->request->validate([
 ```
 
 <a name="affichage-des-erreurs-de-validation"></a>
+
 ### Affichage des erreurs de validation
 
 Que se passe-t-il si les champs de la requête entrante ne passent pas les règles de validation données ? Comme indiqué précédemment, BlitzPHP redirigera automatiquement l'utilisateur vers son emplacement précédent. En outre, toutes les erreurs de validation et [les entrées de la requête](/docs/{version}/requetes#ancienne-entree) seront automatiquement transmises à la [session](/docs/{version}/session#donnees-flash).
@@ -137,9 +143,9 @@ Ainsi, dans notre exemple, l'utilisateur sera redirigé vers la méthode `create
 
 ```php
 <!-- /app/Views/post/create.php -->
- 
+
 <h1>Creation d'article</h1>
- 
+
 <?php if (! $errors->empty()): ?>
     <div class="alert alert-danger">
         <ul>
@@ -149,11 +155,12 @@ Ainsi, dans notre exemple, l'utilisateur sera redirigé vers la méthode `create
         </ul>
     </div>
 <?php endif; ?>
- 
+
 <!-- Formulaire de creation -->
 ```
 
 <a name="personnalisation-des-messages-d-erreur"></a>
+
 #### Personnalisation des messages d'erreur
 
 Les règles de validation intégrées de BlitzPHP ont chacune un message d'erreur qui se trouve dans le fichier `app/Translations/en/validation.php` de votre application.
@@ -163,11 +170,13 @@ Dans le fichier `app/Translations/en/validation.php`, vous trouverez une entrée
 De plus, vous pouvez copier ce fichier dans un autre répertoire de langue pour traduire les messages dans la langue de votre application. Pour en savoir plus sur l'internalisation de BlitzPHP, consultez [la documentation complète sur l'internalisation](/docs/{version}/internationalisation).
 
 <a name="requetes-xhr-et-validation"></a>
+
 #### Requêtes XHR et validation
 
 Dans cet exemple, nous avons utilisé un formulaire traditionnel pour envoyer des données à l'application. Cependant, de nombreuses applications reçoivent des requêtes XHR à partir d'un frontend fonctionnant avec JavaScript. Lors de l'utilisation de la méthode `validate` pendant une requête XHR, BlitzPHP ne génère pas de réponse de redirection. Au lieu de cela, BlitzPHP génère [une réponse JSON contenant toutes les erreurs de validation](#format-de-reponse-d-erreur-de-validation). Cette réponse JSON sera envoyée avec un code d'état HTTP 422.
 
 <a name="repopulation-des-formulaires"></a>
+
 ### Repopulation des formulaires
 
 Lorsque BlitzPHP génère une réponse de redirection en raison d'une erreur de validation, le framework [enregistre automatiquement toutes les données de la requête dans la session](/docs/{version}/session#donnees-flash). Cela permet d'accéder facilement aux données lors de la prochaine requête et de remplir le formulaire que l'utilisateur a tenté de soumettre.
@@ -185,92 +194,252 @@ BlitzPHP fournit également une fonction globale `old()`. Si vous affichez une a
 ```
 
 <a name="format-de-reponse-d-erreur-de-validation"></a>
+
 ### Format de réponse d'erreur de validation
 
-Lorsque votre application lance une exception `BlitzPHP\Exception\ValidationException` et que la requête HTTP entrante attend une réponse JSON, BlitzPHP va automatiquement formater les messages d'erreur pour vous et renvoyer une réponse `HTTP 422 Unprocessable Entity`.
+Lorsque votre application lance une exception `BlitzPHP\Exceptions\ValidationException` et que la requête HTTP entrante attend une réponse JSON, BlitzPHP va automatiquement formater les messages d'erreur pour vous et renvoyer une réponse `HTTP 422 Unprocessable Entity`.
 
 Vous trouverez ci-dessous un exemple de format de réponse JSON pour les erreurs de validation. Notez que les clés d'erreur imbriquées sont aplaties au format de notation "point" :
 
 ```json
 {
-    "message" : "Le nom de l'équipe doit être une chaîne de caractères. (et 4 autres erreurs)",
-    "errors" : {
-        "team_name" : [
-            "Le nom de l'équipe doit être une chaîne de caractères",
-            "Le nom de l'équipe doit comporter au moins 1 caractère."
-        ],
-        "authorization.role" : [
-            "Le rôle d'autorisation sélectionné n'est pas valide."
-        ],
-        "users.0.email" : [
-            "Le champ users.0.email est obligatoire."
-        ],
-        "users.2.email" : [
-            "Le champ users.2.email doit être une adresse électronique valide."
-        ]
-    }
+  "message": "Le nom de l'équipe doit être une chaîne de caractères. (et 4 autres erreurs)",
+  "errors": {
+    "team_name": [
+      "Le nom de l'équipe doit être une chaîne de caractères",
+      "Le nom de l'équipe doit comporter au moins 1 caractère."
+    ],
+    "authorization.role": [
+      "Le rôle d'autorisation sélectionné n'est pas valide."
+    ],
+    "users.0.email": ["Le champ users.0.email est obligatoire."],
+    "users.2.email": [
+      "Le champ users.2.email doit être une adresse électronique valide."
+    ]
+  }
 }
 ```
 
 <a name="classe-de-validation"></a>
+
 ## Classe de validation
 
 <a name="creation-de-classe-de-validation"></a>
+
 ### Création de classe de validation
 
-Pour des scénarios de validation plus complexes, vous pouvez créer une classe de validation. Les classes de validation encapsulent une logique validation complexe permettant d'alléger les contrôleurs. Pour créer une classe de validation, vous pouvez utiliser la commande Klinge `make:validation` :
+Pour des scénarios de validation plus complexes, vous pouvez créer une classe de validation (`DataValidation`). Les classes de validation encapsulent la logique d'autorisation, de préparation, de validation et de transformation des données afin d'alléger vos contrôleurs. Pour créer une classe de validation, vous pouvez utiliser la commande Klinge `make:validation` :
 
 ```shell
-php klinge make:validation CreatPost
+php klinge make:validation CreatePost
 ```
 
-La classe de validation générée sera placée dans le répertoire `app/Validations`. Si ce répertoire n'existe pas, il sera créé lors de l'exécution de la commande `make:validation`. Chaque validation générée par BlitzPHP possède une propriété `$source` et une méthode `rules()`.
-
-Comme vous l'avez peut-être deviné, la propriété `$source` est chargée de déterminer la source des données à valider (POST, GET, COOKIE ou toute donnée de la requête), tandis que la méthode `rules` renvoie les règles de validation qui doivent s'appliquer aux données de la requête :
+La classe de validation générée sera placée dans le répertoire `app/Validations`. Si ce répertoire n'existe pas, il sera créé lors de l'exécution de la commande `make:validation`. Chaque classe de validation hérite de `BlitzPHP\Validation\DataValidation` et définit notamment une propriété `$source`, une méthode `authorize()` et une méthode `rules()` :
 
 ```php
-/**
- * Regles de validation qui s'appliquent à la requête.
- *
- * @return array<string, \BlitzPHP\Validation\Rules\AbstractRule|array|string>
- */
-protected function rules(): array
+<?php
+
+namespace App\Validations;
+
+use BlitzPHP\Validation\DataValidation;
+
+class CreatePostValidation extends DataValidation
 {
-    return [
-        'title' => 'required|unique:posts|max:255',
-        'body'  => 'required',
-    ];
+    /**
+     * Source à utiliser pour avoir les données à valider.
+     */
+    protected string $source = 'all';
+
+    /**
+     * Détermine si l'utilisateur est autorisé à effectuer cette requête.
+     */
+    protected function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Règles de validation qui s'appliquent à la requête.
+     *
+     * @return array<string, \BlitzPHP\Validation\Rules\AbstractRule|array|string>
+     */
+    protected function rules(): array
+    {
+        return [
+            'title' => 'required|unique:posts|max:255',
+            'body'  => 'required',
+        ];
+    }
 }
 ```
 
 > **Note**  
 > Vous pouvez indiquer les dépendances dont vous avez besoin dans le constructeur de votre classe de validation. Elles seront automatiquement résolues par [le conteneur d'injection](/docs/{version}/conteneur) de BlitzPHP.
 
-A présent, au lieu de passer un tableau de règles à la méthode `validate()`, vous pouvez maintenant passer <a href="https://fr.wiktionary.org/wiki/FQCN" target="_blank">le nom complet (FQCN)</a> de votre classe de validation.
+#### Injection automatique dans les contrôleurs
+
+Vous pouvez typer un paramètre de méthode de contrôleur (ou d'une route sous forme de Closure) directement avec votre classe de validation. BlitzPHP résout automatiquement la classe, exécute `authorize()`, puis valide les données entrantes **avant** même d'entrer dans votre contrôleur :
 
 ```php
-/**
- * Enregistrer un nouvel article de blog.
- */
-public function store()
-{
-     $validated = $this->request->validate(\App\Validations\CreatePostValidation::class);
- 
-    // L'article de blog est valable...
- 
-    return redirect('/posts');
-}
+<?php
 
+namespace App\Controllers;
+
+use App\Validations\CreatePostValidation;
+use App\Validations\UpdatePostValidation;
+
+class PostController extends Controller
+{
+    /**
+     * Enregistrer un nouvel article de blog.
+     */
+    public function store(CreatePostValidation $form)
+    {
+        // Les données soumises sont déjà autorisées et validées...
+
+        // Récupérer toutes les données validées (et éventuellement transformées)...
+        $validated = $form->validated();
+
+        // Ou récupérer un sous-ensemble...
+        $title   = $form->validated('title');
+        $excerpt = $form->safe()->only(['title', 'body']);
+        $safe    = $form->safe();
+
+        return redirect('/posts');
+    }
+
+    /**
+     * Mettre à jour un article existant (les paramètres de route restent accessibles via $this->id).
+     */
+    public function update(UpdatePostValidation $form, int $id)
+    {
+        $validated = $form->validated();
+
+        return redirect("/posts/{$id}");
+    }
+}
 ```
+
+> **Astuce**  
+> Si vous préférez ne pas l'injecter en paramètre, vous pouvez toujours passer le nom complet (FQCN) de votre classe à `$this->request->validate(...)` :
+>
+> ```php
+> $validated = $this->request->validate(\App\Validations\CreatePostValidation::class);
+> ```
+>
+> L'ensemble du cycle de vie (`authorize()`, `prepareForValidation()`, `after()`, `passedValidation()`, etc.) est exécuté de la même manière.
 
 Si la validation échoue, une réponse de redirection sera générée pour renvoyer l'utilisateur à son emplacement précédent. Les erreurs seront également transmises à la session afin qu'elles puissent être affichées. Si la requête était une requête XHR, une réponse HTTP avec un code d'état 422 sera renvoyée à l'utilisateur, y compris une [représentation JSON des erreurs de validation](#format-de-reponse-d-erreur-de-validation).
 
+<a name="autorisation-des-requetes-de-validation"></a>
+
+### Autorisation des requêtes
+
+La classe de validation contient également une méthode `authorize()`. Dans cette méthode, vous pouvez vérifier si l'utilisateur authentifié possède réellement les droits nécessaires pour modifier ou créer la ressource demandée :
+
+```php
+protected function authorize(): bool
+{
+    $post = model('Post')->find($this->id);
+
+    return $post !== null && $post->user_id === $this->request()?->user()?->id;
+}
+```
+
+Si `authorize()` retourne `false`, une exception `BlitzPHP\Exceptions\AuthorizationException` (code HTTP **403 Forbidden**) est automatiquement levée et l'exécution du contrôleur n'a pas lieu.
+
+Vous pouvez personnaliser ce comportement en surchargeant `failedAuthorization()` :
+
+```php
+use BlitzPHP\Exceptions\AuthorizationException;
+
+protected function failedAuthorization(): void
+{
+    throw AuthorizationException::deny("Vous n'êtes pas autorisé à modifier cet article.");
+}
+```
+
+<a name="arret-a-la-premiere-erreur-de-validation"></a>
+
+### Arrêt à la première erreur
+
+Si vous souhaitez que le validateur s'arrête dès qu'une première règle ou un premier champ échoue, définissez la propriété `$stopOnFirstFailure` à `true` :
+
+```php
+protected bool $stopOnFirstFailure = true;
+```
+
 <a name="personnalisations"></a>
+
 ### Personnalisations
 
+<a name="preparation-avant-validation"></a>
+
+#### Préparation des données avant validation
+
+Pour nettoyer ou normaliser certaines données **avant** l'application des règles de validation, surchargez la méthode `prepareForValidation(array $data): array` :
+
+```php
+use BlitzPHP\Utilities\String\Text;
+
+protected function prepareForValidation(array $data): array
+{
+    if (isset($data['slug'])) {
+        $data['slug'] = Text::slug($data['slug']);
+    }
+
+    return $data;
+}
+```
+
+Vous pouvez également surcharger `data(Request $request): array` si vous souhaitez contrôler intégralement la façon dont les données brutes sont extraites de la requête.
+
+<a name="transformation-apres-validation"></a>
+
+#### Transformation des données après validation
+
+Si vous souhaitez convertir, enrichir ou reformater les données **une fois la validation réussie**, surchargez `passedValidation(array $validated): array`. Les données retournées par cette méthode seront celles renvoyées par `$form->validated()`, `$form->safe()` et `$this->request->validate(...)` :
+
+```php
+protected function passedValidation(array $validated): array
+{
+    $validated['is_published'] = filter_var($validated['is_published'] ?? false, FILTER_VALIDATE_BOOL);
+    $validated['slug']         = strtolower(trim($validated['title']));
+    $validated['user_id']      = $this->request()?->user()?->id;
+
+    return $validated;
+}
+```
+
+<a name="validation-complementaire-after"></a>
+
+#### Validation complémentaire (`after`)
+
+Si vous avez besoin d'effectuer des vérifications métier croisées après les règles de validation de base, surchargez `after(Validation $validation): void` et ajoutez vos erreurs via `$validation->addError()` :
+
+```php
+use BlitzPHP\Validation\Validation;
+
+protected function after(Validation $validation): void
+{
+    $data = $validation->getData();
+
+    if (($data['end_date'] ?? null) < ($data['start_date'] ?? null)) {
+        $validation->addError('end_date', 'La date de fin doit être postérieure à la date de début.');
+    }
+}
+```
+
+<a name="personnalisation-en-cas-d-echec-failed-validation"></a>
+
+#### Personnaliser la gestion d'échec
+
+Par défaut, un échec de validation lève `BlitzPHP\Exceptions\ValidationException`. Vous pouvez surcharger `failedValidation(Validation $validation)` pour adapter cette exception ou lancer votre propre réponse.
+
 <a name="personnalisation-des-messages-d-erreur"></a>
+
 #### Personnalisation des messages d'erreur
-    
+
 Vous pouvez personnaliser les messages d'erreur utilisés par la classe de validation en surchargeant la méthode `messages`. Cette méthode doit renvoyer un tableau de paires attribut/règle et les messages d'erreur correspondants :
 
 ```php
@@ -289,6 +458,7 @@ public function messages() : array
 ```
 
 <a name="personnalisation-des-attributs-de-validation"></a>
+
 #### Personnalisation des attributs de validation
 
 De nombreux messages d'erreur des règles de validation intégrées de BlitzPHP contiennent un caractère générique `:attribute`. Si vous souhaitez que le caractère générique `:attribute` de votre message de validation soit remplacé par un nom d'attribut personnalisé, vous pouvez spécifier les noms personnalisés en surchargeant la méthode `attributes`. Cette méthode doit renvoyer un tableau de paires attribut / nom :
@@ -308,17 +478,18 @@ public function attributes() : array
 ```
 
 <a name="creation-manuelle-de-validateurs"></a>
+
 ## Création manuelle de validateurs
 
 Si vous ne souhaitez pas utiliser la méthode `validate()` sur la requête, vous pouvez créer manuellement une instance du validateur à l'aide de la classe `BlitzPHP\Validation\Validator`. La méthode `make()` de cette classe génère une nouvelle instance de validateur :
 
 ```php
 <?php
- 
+
 namespace App\Http\Controllers;
- 
+
 use BlitzPHP\Validation\Validator;
- 
+
 class PostController extends Controller
 {
     /**
@@ -330,22 +501,22 @@ class PostController extends Controller
             'title' => 'required|unique:posts|max:255',
             'body' => 'required',
         ]);
- 
+
         if ($validator->fails()) {
             return redirect('post/create')
                         ->withErrors($validator)
                         ->withInput();
         }
- 
+
         // Récupérer les données validées...
         $validated = $validator->validated();
- 
+
         // Récupérer une portion de données validées...
         $validated = $validator->safe()->only(['name', 'email']);
         $validated = $validator->safe()->except(['name', 'email']);
- 
+
         // Stocker l'article de blog...
- 
+
         return redirect('/posts');
     }
 }
@@ -356,6 +527,7 @@ Le premier argument transmis à la méthode `make()` est la donnée à valider. 
 Après avoir déterminé si la validation de la demande a échoué, vous pouvez utiliser la méthode `withErrors()` pour afficher les messages d'erreur dans la session. Lorsque vous utilisez cette méthode, la variable `$errors` sera automatiquement partagée avec vos vues après la redirection, ce qui vous permettra de les afficher facilement à l'utilisateur. La méthode `withErrors()` accepte un validateur, un `ErrorBag`, une chaîne ou un tableau PHP.
 
 <a name="redirection-automatique"></a>
+
 ### Redirection automatique
 
 Si vous souhaitez créer manuellement une instance de validateur tout en profitant de la redirection automatique offerte par la méthode `validate()` de la requête HTTP, vous pouvez appeler la méthode `validate()` sur une instance de validateur existante. Si la validation échoue, l'utilisateur sera automatiquement redirigé ou, dans le cas d'une requête XHR, [une réponse JSON sera renvoyée](#format-de-reponse-d-erreur-de-validation) :
@@ -368,6 +540,7 @@ Validator::make($this->request->all(), [
 ```
 
 <a name="personnalisation-des-messages-d-erreur-manuelle"></a>
+
 ### Personnalisation des messages d'erreur
 
 Si nécessaire, vous pouvez fournir des messages d'erreur personnalisés qu'une instance de validateur doit utiliser à la place des messages d'erreur par défaut fournis par BlitzPHP. Il existe plusieurs façons de spécifier des messages personnalisés. Tout d'abord, vous pouvez passer les messages personnalisés comme troisième argument à la méthode `Validator::make` :
@@ -390,6 +563,7 @@ $messages = [
 ```
 
 <a name="specification-d-un-message-personnalise-pour-un-attribut-donne"></a>
+
 #### Spécification d'un message personnalisé pour un attribut donné
 
 Il peut arriver que vous souhaitiez spécifier un message d'erreur personnalisé uniquement pour un attribut spécifique. Vous pouvez le faire en utilisant la notation "`:`". Spécifiez d'abord le nom de l'attribut, suivi de la règle :
@@ -401,6 +575,7 @@ $messages = [
 ```
 
 <a name="specification-de-valeurs-d-attributs-personnalises"></a>
+
 #### Spécification de valeurs d'attributs personnalisés
 
 De nombreux messages d'erreur intégrés à BlitzPHP comprennent un caractère générique :`attribute` qui est remplacé par le nom du champ ou de l'attribut en cours de validation. Pour personnaliser les valeurs utilisées pour remplacer ces espaces réservés pour des champs spécifiques, vous pouvez passer un tableau d'attributs personnalisés comme quatrième argument de la méthode `Validator::make` :
@@ -412,27 +587,28 @@ $validator = Validator::make($input, $rules, $messages, [
 ```
 
 <a name="travailler-avec-des-donnees-validees"></a>
+
 ## Travailler avec des données validées
 
 Après avoir validé les données d'une requête entrante à l'aide d'une classe de validation ou d'une instance de validateur créée manuellement, vous pouvez souhaiter récupérer les données de la requête entrante qui ont effectivement été validées. Cela peut se faire de plusieurs manières. Tout d'abord, vous pouvez appeler la méthode `validated()` sur une instance de validateur (au cas où vous avez fait une validation manuelle). Si vous utiliser la méthode `validate()` de l'objet `$request`, cette méthode sera automatiquement appelée pour vous. Dans tous les cas, vous obtiendrez un tableau des données qui ont été validées :
 
 ```php
 $validated = $this->request->validate(...);
- 
+
 $validated = $validator->validated();
 ```
 
-* La ligne `Validator::make(...)->validated();` peut être remplacée par `Validator::validate(...);`. La méthode `Validator::validate` prend exactement les mêmes paramètres que `Validator::make`.
-* En utilisant la méthode `validate()` de l'objet `$request` vous obtiendrez une instance de la classe `ValidatedInput` tandis qu'avec la méthode `validated()` sur une instance de validateur, vous aurez un tableau PHP classique.
-* Si vous voulez obtenir une instance de la classe `ValidatedInput` en passant par une instance du validateur, vous devez utiliser la méthode `safe()`: `$validated = $validator->safe();`
+- La ligne `Validator::make(...)->validated();` peut être remplacée par `Validator::validate(...);`. La méthode `Validator::validate` prend exactement les mêmes paramètres que `Validator::make`.
+- En utilisant la méthode `validate()` de l'objet `$request` vous obtiendrez une instance de la classe `ValidatedInput` tandis qu'avec la méthode `validated()` sur une instance de validateur, vous aurez un tableau PHP classique.
+- Si vous voulez obtenir une instance de la classe `ValidatedInput` en passant par une instance du validateur, vous devez utiliser la méthode `safe()`: `$validated = $validator->safe();`
 
 Une instance de `Dimtrovich\Validation\ValidatedInput` expose les méthodes `only`, `except` et `all` pour récupérer un sous-ensemble des données validées ou l'ensemble des données validées :
 
 ```php
 $validated = $validator->safe()->only(['name', 'email']);
- 
+
 $validated = $validator->safe()->except(['name', 'email']);
- 
+
 $validated = $validator->safe()->all();
 ```
 
@@ -443,10 +619,10 @@ En outre, l'instance `Dimtrovich\Validation\ValidatedInput` peut être itérée 
 foreach ($validator->safe() as $key => $value) {
     // ...
 }
- 
+
 // Les données validées peuvent être accédées sous forme de tableau...
 $validated = $validator->safe() ;
- 
+
 $email = $validated['email'] ;
 ```
 
@@ -463,22 +639,25 @@ $collection = $validator->safe()->collect();
 ```
 
 <a name="travailler-avec-des-messages-d-erreur"></a>
+
 ## Travailler avec des messages d'erreur
 
 Après avoir appelé la méthode `errors` sur une instance de validateur, vous recevrez une instance de `BlitzPHP\Validation\ErrorBag`, qui dispose d'une variété de méthodes pratiques pour travailler avec les messages d'erreur. La variable `$errors` qui est automatiquement mise à la disposition de toutes les vues est également une instance de la classe `ErrorBag`.
 
 <a name="recuperation-du-premier-message-d-erreur-pour-un-champ"></a>
+
 #### Récupération du premier message d'erreur pour un champ
 
 Pour récupérer le premier message d'erreur pour un champ donné, utilisez la méthode `first()` :
 
 ```php
 $errors = $validator->errors();
- 
+
 echo $errors->first('email');
 ```
 
 <a name="recuperation-de-tous-les-messages-d-erreur-pour-un-champ"></a>
+
 #### Récupération de tous les messages d'erreur pour un champ
 
 Si vous souhaitez récupérer un tableau de tous les messages pour un champ donné, utilisez la méthode `get()` :
@@ -504,6 +683,7 @@ foreach ($errors->get('attachments.*') as $message) {
 ```
 
 <a name="recuperation-de-tous-les-messages-d-erreur-pour-tous-les-champs"></a>
+
 #### Récupération de tous les messages d'erreur pour tous les champs
 
 Pour récupérer un tableau de tous les messages pour tous les champs, utilisez la méthode `all()` :
@@ -515,6 +695,7 @@ foreach ($errors->all() as $message) {
 ```
 
 <a name="determination-de-l-existence-de-messages-pour-un-champ"></a>
+
 #### Détermination de l'existence de messages pour un champ
 
 La méthode `has()` peut être utilisée pour déterminer s'il existe des messages d'erreur pour un champ donné :
@@ -526,6 +707,7 @@ if ($errors->has('email')) {
 ```
 
 <a name="specification-de-messages-personnalises-dans-les-fichiers-de-langue"></a>
+
 ### Spécification de messages personnalisés dans les fichiers de langue
 
 Les règles de validation intégrées de BlitzPHP ont chacune un message d'erreur qui se trouve dans le fichier `app/Translations/en/validation.php` de votre application.
@@ -538,10 +720,10 @@ De plus, vous pouvez copier ce fichier dans un autre répertoire de langue pour 
 > Par défaut, le squelette de l'application BlitzPHP n'inclut pas le répertoire `app/Translations`. Si vous souhaitez personnaliser les fichiers de langue de BlitzPHP, vous pouvez utiliser le package <a href="https://github.com/blitz-php/translations" target="_blank">blitz-php/translations</a>.
 
 <a name="regles-de-validation-disponibles"></a>
+
 ## Règles de validation disponibles
 
 Vous trouverez ci-dessous une liste de toutes les règles de validation disponibles et de leur fonction :
-
 
 <style>
     .collection-method-list > p {
@@ -705,21 +887,25 @@ Vous trouverez ci-dessous une liste de toutes les règles de validation disponib
 </div>
 
 <a name="regle-accepted"></a>
+
 #### accepted
 
 Le champ à valider doit être `"yes"`, `"on"`, `1` ou `true`. Cette fonction est utile pour valider l'acceptation des "conditions d'utilisation" ou d'autres champs similaires.
 
 <a name="regle-accepted-if"></a>
+
 #### accepted_if:anotherfield,value,...
 
 Le champ en cours de validation doit être `"yes"`, `"on"`, `1`, ou `true` si un autre champ en cours de validation est égal à une valeur spécifiée. Ceci est utile pour valider l'acceptation des "Conditions d'utilisation" ou d'autres champs similaires.
 
 <a name="regle-active-url"></a>
+
 #### active_url
 
 Le champ en cours de validation doit avoir un enregistrement A ou AAAA valide selon la fonction PHP `dns_get_record`. Le nom d'hôte de l'URL fournie est extrait en utilisant la fonction PHP `parse_url` avant d'être passé à `dns_get_record`.
 
 <a name="regle-after"></a>
+
 #### after:`date`
 
 Le champ en cours de validation doit être une valeur postérieure à une date donnée. Les dates seront passées dans la fonction PHP `strtotime` afin d'être converties en une instance valide de `DateTime` :
@@ -730,10 +916,10 @@ Le champ en cours de validation doit être une valeur postérieure à une date d
 
 Tout ce qui peut être analysé par `strtotime` peut être transmis en tant que paramètre à cette règle. Les exemples valides comprennent :
 
-* after:next week
-* after:2016-12-31
-* after:2016
-* after:2016-12-31 09:56:02
+- after:next week
+- after:2016-12-31
+- after:2016
+- after:2016-12-31 09:56:02
 
 Au lieu de passer une chaîne de date à évaluer par `strtotime`, vous pouvez spécifier un autre champ à comparer à la date :
 
@@ -742,11 +928,13 @@ Au lieu de passer une chaîne de date à évaluer par `strtotime`, vous pouvez s
 ```
 
 <a name="regle-after-or-equal"></a>
-#### after\_or\_equal:`date`
+
+#### after_or_equal:`date`
 
 Le champ en cours de validation doit être une valeur postérieure ou égale à la date donnée. Pour plus d'informations, voir la règle [after](#regle-after).
 
 <a name="regle-alpha"></a>
+
 #### alpha
 
 Le champ à valider doit être entièrement composé de caractères alphabétiques Unicode contenus dans [`\p{L}`](https://util.unicode.org/UnicodeJsps/list-unicodeset.jsp?a=%5B%3AL%3A%5D&g=&i=) et [`\p{M}`](https://util.unicode.org/UnicodeJsps/list-unicodeset.jsp?a=%5B%3AM%3A%5D&g=&i=).
@@ -758,6 +946,7 @@ Pour restreindre cette règle de validation aux caractères de la gamme ASCII (`
 ```
 
 <a name="regle-alpha-dash"></a>
+
 #### alpha_dash
 
 Le champ en cours de validation doit être entièrement composé de caractères alphanumériques Unicode contenus dans [`\p{L}`](https://util.unicode.org/UnicodeJsps/list-unicodeset.jsp?a=%5B%3AL%3A%5D&g=&i=), [`\p{M}`](https://util.unicode.org/UnicodeJsps/list-unicodeset.jsp?a=%5B%3AM%3A%5D&g=&i=), [`\p{N}`](https://util.unicode.org/UnicodeJsps/list-unicodeset.jsp?a=%5B%3AN%3A%5D&g=&i=), ainsi que les tirets ASCII (`-`) et les traits de soulignement ASCII (`_`).
@@ -769,6 +958,7 @@ Pour limiter cette règle de validation aux caractères de la plage ASCII (`a-z`
 ```
 
 <a name="regle-alpha-num"></a>
+
 #### alpha_num
 
 Le champ en cours de validation doit être entièrement composé de caractères alphanumériques Unicode contenus dans [`\p{L}`](https://util.unicode.org/UnicodeJsps/list-unicodeset.jsp?a=%5B%3AL%3A%5D&g=&i=), [`\p{M}`](https://util.unicode.org/UnicodeJsps/list-unicodeset.jsp?a=%5B%3AM%3A%5D&g=&i=), et [`\p{N}`](https://util.unicode.org/UnicodeJsps/list-unicodeset.jsp?a=%5B%3AN%3A%5D&g=&i=).
@@ -780,6 +970,7 @@ Pour limiter cette règle de validation aux caractères de la plage ASCII (`a-z`
 ```
 
 <a name="regle-array"></a>
+
 #### array
 
 Le champ en cours de validation doit être un tableau PHP.
@@ -803,46 +994,55 @@ Validator::make($input, [
 En général, vous devez toujours spécifier les clés de tableau qui sont autorisées à être présentes dans votre tableau.
 
 <a name="regle-ascii"></a>
+
 #### ascii
 
 Le champ en cours de validation doit être entièrement constitué de caractères ASCII de 7 bits.
 
 <a name="regle-base64"></a>
+
 #### base64
 
 Le champ en cours de validation doit être <a href="https://en.wikipedia.org/wiki/Base64" target="_blank">encodé en Base64</a>.
 
 <a name="regle-before"></a>
+
 #### before:`date`
 
 Le champ en cours de validation doit être une valeur antérieure à la date donnée. Les dates seront passées à la fonction PHP `strtotime` afin d'être converties en une instance valide de `DateTime`. De plus, comme pour la règle [`after`](#regle-after), le nom d'un autre champ en cours de validation peut être fourni comme valeur de `date`.
 
 <a name="regle-before-or-equal"></a>
-#### before\_or\_equal:`date`
+
+#### before_or_equal:`date`
 
 Le champ en cours de validation doit être une valeur antérieure ou égale à la date donnée. Les dates seront passées à la fonction PHP `strtotime` afin d'être converties en une instance valide de `DateTime`. De plus, comme pour la règle [`after`](#regle-after), le nom d'un autre champ en cours de validation peut être fourni comme valeur de `date`.
 
 <a name="regle-between"></a>
+
 #### between:`min`,`max`
 
 Le champ en cours de validation doit avoir une taille comprise entre _min_ et _max_ (inclus). Les chaînes de caractères, les nombres, les tableaux et les fichiers sont évalués de la même manière que la règle [`size`](#regle-size).
 
 <a name="regle-bic"></a>
+
 #### bic
 
 Le champ en cours de validation doit être un <a href="https://en.wikipedia.org/wiki/ISO_9362" target="_blank">code d'identification de d'entreprise (BIC)</a> valide.
 
 <a name="regle-bitcoin-address"></a>
-#### bitcoin\_address
+
+#### bitcoin_address
 
 Le champ en cours de validation doit être une adresse bitcoin valide (ex: _1KFHE7w8BhaENAswwryaoccDb6qcT6DbYY_).
 
 <a name="regle-boolean"></a>
+
 #### boolean
 
 Le champ en cours de validation doit pouvoir être converti en booléen. Les entrées acceptées sont `true`, `false`, `1`, `0`, `"1"`, et `"0"`.
 
 <a name="regle-callback"></a>
+
 #### callback
 
 Définir un callback personnalisé pour valider la valeur. Cette règle ne peut pas être enregistrée à l'aide de la syntaxe de chaîne. Pour utiliser cette règle, vous devez utiliser la syntaxe de tableau et soit spécifier explicitement le callback, soit passer la closure :
@@ -877,7 +1077,7 @@ $validation = Validator::make($data,  [
             if ($value % 2 !== 0) {
                 return ":attribute is not even number.";
             }
-            
+
             return true; // always return true if validation passes
         }
     ]
@@ -885,49 +1085,56 @@ $validation = Validator::make($data,  [
 ```
 
 <a name="regle-camelcase"></a>
+
 #### camelcase
 
 Le champ en cours de validation doit être formaté en <a href="https://en.wikipedia.org/wiki/Camel_case" target="_blank">Camel Case</a>
 
 <a name="regle-capital-char-with-number"></a>
-#### capital\_char\_with\_number
+
+#### capital_char_with_number
 
 Le champ en cours de validation doit être une chaîne en majuscule et comportant au moins un nombre (ex: _BLITZPHP-237_).
 
 <a name="regle-capital-char-with-number"></a>
-#### capital\_char\_with\_number
+
+#### capital_char_with_number
 
 Le champ en cours de validation doit être un numéro de véhicule valide (ex: _KA01AB1234_).
 
 <a name="regle-cidr"></a>
+
 #### cidr
 
 Le champ en cours de validation doit être une valeur ayant une notation <a href="https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing" target="_blank">CIDR (Classless Inter-Domain Routing)</a> valide.
 
 <a name="regle-confirmed"></a>
+
 #### confirmed
 
 Le champ en cours de validation doit avoir un champ correspondant à `{champ}_confirmation`. Par exemple, si le champ à valider est `password`, un champ correspondant `password_confirmation` doit être présent dans l'entrée.
 
 <a name="regle-credit-card"></a>
+
 #### credit_card:`fournisseur`
 
-Le champ en cours de validation doit être un numéro de carte de crédit dont le format correspond à celui utilisé par le `fournisseur` spécifié.  
+Le champ en cours de validation doit être un numéro de carte de crédit dont le format correspond à celui utilisé par le `fournisseur` spécifié.
 
 Les fournisseurs actuellement pris en charge sont les suivants :
+
 - American Express (`amex`),
 - China Unionpay (`unionpay`),
 - Diners Club CarteBlance (`carteblanche`),
 - Diners Club (`dinersclub`),
 - Discover Card (`discover`),
 - Interpayment (`interpayment`),
-- JCB (`jcb`), 
+- JCB (`jcb`),
 - Maestro (`maestro`),
-- Dankort (`dankort`), 
+- Dankort (`dankort`),
 - NSPK MIR (`mir`),
-- Troy (`troy`), 
+- Troy (`troy`),
 - MasterCard (`mastercard`),
-- Visa (`visa`), 
+- Visa (`visa`),
 - UATP (`uatp`),
 - Verve (`verve`),
 - Carte Pratique CIBC (`cibc`),
@@ -948,11 +1155,13 @@ Les fournisseurs actuellement pris en charge sont les suivants :
 > Le `fournisseur` n'est pas obligatoire pour la regle `credit_card`. Si vous ne specifier pas de fournisseur, la regle utilisera <a href="https://en.wikipedia.org/wiki/Luhn_algorithm" target="_blank">l'algorithme de Luhn</a> pour determiner si le champ est valide.
 
 <a name="regle-currency"></a>
+
 #### currency
 
-Le champ en cours de validation doit être un code monétaire valide (ex: _USD_, _EUR_, _XAF_). 
+Le champ en cours de validation doit être un code monétaire valide (ex: _USD_, _EUR_, _XAF_).
 
 <a name="regle-current-password"></a>
+
 #### current_password
 
 > **Note**  
@@ -968,6 +1177,7 @@ Le champ en cours de validation doit correspondre au mot de passe de l'utilisate
 > Ne pas confondre cette règle avec la règle [password](#regle-password) qui est utilisée pour valider le format d'un mot de passe (dans les pages d'inscription par exemple).
 
 <a name="regle-date"></a>
+
 #### date:`format`
 
 Le champ en cours de validation doit être une date valide, non relative, selon la fonction PHP `strtotime`.
@@ -975,17 +1185,20 @@ Le champ en cours de validation doit être une date valide, non relative, selon 
 Vous pouvez définir un `format` de date pour vérifier que la date entrée, en plus d’être valide,e correspondant au format donnés. Cette règle de validation supporte tous les formats supportés par la classe [DateTime](https://www.php.net/manual/en/class.datetime.php) de PHP.
 
 <a name="regle-date-equals"></a>
+
 #### date_equals:`date`
 
 Le champ en cours de validation doit être égal à la date donnée. Les dates seront passées à la fonction PHP `strtotime` afin d'être converties en une instance valide de `DateTime`.
 
 <a name="regle-datetime"></a>
+
 #### datetime
 
 Le champ en cours de validation doit être une date valide dont le format est `Y-m-d H:i:s`.  
 Cette règle est un raccourcir de la règle `date:Y-m-d H:i:s`.
 
 <a name="regle-decimal"></a>
+
 #### decimal:`min`,`max`
 
 Le champ à valider doit être numérique et doit contenir le nombre de décimales spécifié :
@@ -999,16 +1212,19 @@ Le champ à valider doit être numérique et doit contenir le nombre de décimal
 ```
 
 <a name="regle-declined"></a>
+
 #### declined
 
 Le champ en cours de validation doit être `"no"`, `"off"`, `0`, ou `false`.
 
 <a name="regle-declined-if"></a>
+
 #### declined_if:`autrechamp`,`valeur`
 
 Le champ en cours de validation doit être `"no"`, `"off"`, `0`, ou `false` si un autre champ en cours de validation est égal à une valeur spécifiée.
 
 <a name="regle-default"></a>
+
 #### default
 
 Si l'attribut n'a pas de valeur, cette valeur par défaut sera utilisée à la place dans les données validées.
@@ -1039,21 +1255,25 @@ $published = $valid_data['published'];s
 La validation est réussie parce que la valeur par défaut pour `enabled` et `published` est fixée à `1` et `0`, ce qui est valide.
 
 <a name="regle-different"></a>
+
 #### different:`champ`
 
 Le champ en cours de validation doit avoir une valeur différente de `champ`.
 
 <a name="regle-digits"></a>
+
 #### digits:`valeur`
 
 L'entier à valider doit avoir une longueur exacte de `valeur`.
 
 <a name="regle-digits-between"></a>
-#### digits\_between:`min`,`max`
+
+#### digits_between:`min`,`max`
 
 L'entier à valider doit avoir une longueur comprise entre les valeurs `min` et `max` indiquées.
 
 <a name="rule-dimensions"></a>
+
 #### dimensions
 
 Le fichier en cours de validation doit être une image répondant aux contraintes de dimension telles que spécifiées par les paramètres de la règle :
@@ -1085,11 +1305,13 @@ Validator::make($data, [
 ```
 
 <a name="regle-digits-between"></a>
+
 #### digits_between:`min`,`max`
 
 L'entier à valider doit avoir une longueur comprise entre `min` et `max`.
 
 <a name="regle-distinct"></a>
+
 #### distinct
 
 La champ en cours de validation doit être un tableau et que toutes les valeurs qu'il contient sont uniques, c'est-à-dire qu'il n'y a pas de valeurs en double dans le tableau.
@@ -1164,36 +1386,43 @@ $validator->passes(); // false
 ```
 
 <a name="regle-discord-username"></a>
+
 #### discord_username
 
 Le champ en cours de validation doit être un nom d'utilisateur Discord valide (ex: _Blitz#2134_).
 
 <a name="regle-doesnt-start-with"></a>
-#### doesnt\_start\_with:_foo_,_bar_,...
+
+#### doesnt_start_with:_foo_,_bar_,...
 
 Le champ en cours de validation ne doit pas commencer par l'une des valeurs données.
 
 <a name="regle-doesnt-end-with"></a>
-#### doesnt\_end\_with:_foo_,_bar_,...
+
+#### doesnt_end_with:_foo_,_bar_,...
 
 Le champ en cours de validation ne doit pas se terminer par l'une des valeurs données.
 
 <a name="regle-domain"></a>
+
 #### domain
 
 Le champ en cours de validation doit être un <a href="https://en.wikipedia.org/wiki/Domain_name" target="_blank">nom de domaine</a> valide.
 
 <a name="regle-duplicate"></a>
+
 #### duplicate
 
 Le champ en cours de validation ne doit pas avoir les caractères ou les nombres dupliqués (ex: _1123456_).
 
 <a name="regle-duplicate-character"></a>
+
 #### duplicate_character
 
 Le champ en cours de validation ne doit pas avoir les caractères dupliqués (ex: _1,2,3,4,5,6,7,8,9_).
 
 <a name="regle-ean"></a>
+
 #### ean:`taille`
 
 Le champ en cours de validation doit être un <a href="https://en.wikipedia.org/wiki/International_Article_Number" target="_blank">numéro d'article européen (EAN)</a> valide.
@@ -1201,6 +1430,7 @@ Le champ en cours de validation doit être un <a href="https://en.wikipedia.org/
 Le paramètre `taille` est facultatif et accepte deux valeurs possibles à savoir `8` et `13` qui permettent de valider respectivement les EAN-8 et EAN-13.
 
 <a name="regle-email"></a>
+
 #### email
 
 Le champ en cours de validation doit être formaté comme une adresse électronique. Par défaut, il utilise la fonction <a href="http://php.net/manual/en/function.filter-var.php" target="_blank">filter_var de PHP</a>, et souffre des mêmes restrictions :
@@ -1219,11 +1449,13 @@ Vous pouvez également définir le paramètre `dns` pour faire une validation ba
 > L'utilisation du mode `dns` requière l'extension PHP `intl`.
 
 <a name="regle-ends-with"></a>
-#### ends\_with:_foo_,_bar_,...
+
+#### ends_with:_foo_,_bar_,...
 
 Le champ en cours de validation doit se terminer par l'une des valeurs données.
 
 <a name="regle-enum"></a>
+
 #### enum
 
 La règle `Enum` est une règle basée sur une classe qui valide si le champ en cours de validation contient une valeur d'enum valide. La règle `Enum` accepte le nom de l'enum comme seul argument du constructeur :
@@ -1238,11 +1470,13 @@ $validator = Validation::make([
 ```
 
 <a name="regle-even-number"></a>
+
 #### even_number
 
 Le champ en cours de validation doit être un nombre pair.
 
 <a name="regle-exists"></a>
+
 #### exists:`table`,`colonne`
 
 > **Note**  
@@ -1265,6 +1499,7 @@ Vous pouvez spécifier explicitement le nom de la colonne de la base de données
 ```php
 'state' => 'exists:states,abbreviation'
 ```
+
 Il peut arriver que vous deviez spécifier une connexion spécifique à la base de données à utiliser pour la requête d'existence. Vous pouvez le faire en ajoutant le nom de la connexion au nom de la table :
 
 ```php
@@ -1301,6 +1536,7 @@ Vous pouvez spécifier explicitement le nom de la colonne de la base de données
 ```
 
 <a name="regle-ext"></a>
+
 #### ext:_foo,bar,..._
 
 Le fichier en cours de validation doit avoir une extension attribuée par l'utilisateur correspondant à l'une des extensions énumérées :
@@ -1310,6 +1546,7 @@ Le fichier en cours de validation doit avoir une extension attribuée par l'util
 ```
 
 <a name="regle-file"></a>
+
 #### file
 
 Le champ en cours de validation doit être un fichier téléchargé avec succès.
@@ -1319,26 +1556,31 @@ Le champ en cours de validation doit être un fichier téléchargé avec succès
 ```
 
 <a name="regle-float"></a>
+
 #### float
 
 Le champ en cours de validation doit être un nombre à virgule flottante.
 
 <a name="regle-fullname"></a>
+
 #### fullname
 
 Le champ en cours de validation doit être une chaîne de caractères représentant un nom complet c'est-a-dire ayant au moins 6 caractères, au moins 2 mots, chaque mot devant comporter au moins 2 caractères.
 
 <a name="regle-gt"></a>
+
 #### gt:`champ`|`valeur`
 
 Le champ en cours de validation doit être supérieur au `champ` ou à la `valeur` donné(e). Les deux champs doivent être du même type. Les chaînes de caractères, les nombres, les tableaux et les fichiers sont évalués en utilisant les mêmes conventions que la règle [`size`](#regle-size).
 
 <a name="regle-gte"></a>
+
 #### gte:`champ`|`valeur`
 
-Le champ en cours de validation doit être supérieur ou égal au  `champ` ou à la `valeur` donné(e). Les deux champs doivent être du même type. Les chaînes de caractères, les nombres, les tableaux et les fichiers sont évalués en utilisant les mêmes conventions que la règle [`size`](#regle-size).
+Le champ en cours de validation doit être supérieur ou égal au `champ` ou à la `valeur` donné(e). Les deux champs doivent être du même type. Les chaînes de caractères, les nombres, les tableaux et les fichiers sont évalués en utilisant les mêmes conventions que la règle [`size`](#regle-size).
 
 <a name="regle-gtin"></a>
+
 #### gtin:`taille`
 
 Le champ en cours de validation doit être un <a href="https://en.wikipedia.org/wiki/Global_Trade_Item_Number" target="_blank">code article international (GTIN)</a> valide.
@@ -1346,9 +1588,10 @@ Le champ en cours de validation doit être un <a href="https://en.wikipedia.org/
 Le paramètre `taille` est facultatif et accepte quatre valeurs possibles à savoir `8`, `12`, `13` et `14` qui permettent de valider respectivement les GTIN-8, GTIN-12, GTIN-13 et GTIN-14.
 
 <a name="regle-hash"></a>
+
 #### hash:`algo`,`allow_uppercase`
 
-Le champ en cours de validation doit être un hachage cryptographique valide selon l'algorithme de hachage choisi.   
+Le champ en cours de validation doit être un hachage cryptographique valide selon l'algorithme de hachage choisi.  
 Le deuxième paramètre peut autoriser les caractères majuscules dans les hachages. Les algorithmes pris en charge sont `MD5`, `SHA1`, `SHA256`, `SHA512` et `CRC32`.
 
 ```php
@@ -1372,36 +1615,43 @@ $v2->passes(); // false
 ```
 
 <a name="regle-hashtag"></a>
+
 #### hashtag
 
 Le champ en cours de validation doit être un hashtag valide (ex: _#blitzphp_).
 
 <a name="regle-hex"></a>
+
 #### hex
 
 Le champ en cours de validation doit être chaîne hexadécimal valide.
 
 <a name="regle-hexcolor"></a>
+
 #### hexcolor
 
 Le champ en cours de validation doit contenir une valeur de couleur valide au format <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/hex-color" target="_blank">hexadécimal</a>.
 
 <a name="regle-htmlclean"></a>
+
 #### htmlclean
 
 Le champ en cours de validation doit être exempt de tout code html.
 
 <a name="regle-htmltag"></a>
+
 #### htmltag
 
 Le champ en cours de validation doit être une balise HTML.
 
 <a name="regle-iban"></a>
+
 #### iban
 
 Le champ en cours de validation doit être un <a href="https://en.wikipedia.org/wiki/International_Bank_Account_Number" target="_blank">numéro de compte bancaire international (IBAN)</a> valide.
 
 <a name="regle-instance-of"></a>
+
 #### instance_of:`type`
 
 Le champ en cours de validation doit être une instance de la classe ou de l'interface donnée.
@@ -1420,13 +1670,13 @@ $v1 = Validator::make($post, [
     'obj' => 'instance_of:Test'
 ]);
 $v1->passes(); // true
-        
+
 $v2 = Validator::make($post, [
     'obj_name' => Rule::instanceOf(Test::class),
     'obj'      => Rule::instanceOf('Test'),
 ]);
 $v2->passes(); // true
-        
+
 $v3 = Validator::make($post, [
     'obj'      => Rule::instanceOf(new Test),
     'obj_name' => Rule::instanceOf(new Test),
@@ -1438,7 +1688,7 @@ $v4 = Validator::make($post, [
     'obj_name' => Rule::instanceOf()->type(Test::class),
 ]);
 $v5->passes(); // true
-    
+
 $v6 = Validator::make($post, [
     'std' => 'instance_of:Test',
 ]);
@@ -1446,16 +1696,19 @@ $v6->passes(); // false
 ```
 
 <a name="regle-image"></a>
+
 #### image
 
 Le fichier en cours de validation doit être une image (jpg, jpeg, png, bmp, gif, svg ou webp).
 
 <a name="regle-imei"></a>
+
 #### imei
 
 Le champ en cours de validation doit être une <a href="https://en.wikipedia.org/wiki/International_Mobile_Equipment_Identity" target="_blank">identité internationale d'équipement mobile (IMEI)</a> valide.
 
 <a name="regle-in"></a>
+
 #### in:_foo,bar,..._
 
 Le champ en cours de validation doit être inclus dans la liste de valeurs donnée. Comme cette règle nécessite souvent d'`imploser` un tableau, la méthode `Rule::in` peut être utilisée pour construire la règle de manière fluide :
@@ -1490,11 +1743,13 @@ Validator::make($input, [
 ```
 
 <a name="regle-in-array"></a>
+
 #### in_array:`autrechamp`
 
 Le champ en cours de validation doit exister dans les valeurs d'un autre champ.
 
 <a name="regle-integer"></a>
+
 #### integer
 
 Le champ à valider doit être un nombre entier.
@@ -1503,21 +1758,25 @@ Le champ à valider doit être un nombre entier.
 > Cette règle de validation ne vérifie pas que l'entrée est de type "integer", mais seulement que l'entrée est d'un type accepté par la règle `FILTER_VALIDATE_INT` de PHP. Si vous avez besoin de valider l'entrée comme étant un nombre, utilisez cette règle en combinaison avec [la règle de validation `numérique`] (#regle-numeric).
 
 <a name="regle-ip"></a>
+
 #### ip
 
 Le champ en cours de validation doit être une adresse IP.
 
 <a name="ipv4"></a>
+
 #### ipv4
 
 Le champ en cours de validation doit être une adresse IPv4.
 
 <a name="ipv6"></a>
+
 #### ipv6
 
 Le champ en cours de validation doit être une adresse IPv6.
 
 <a name="regle-isbn"></a>
+
 #### isbn:`taille`
 
 Le champ en cours de validation doit être un <a href="https://en.wikipedia.org/wiki/International_Standard_Book_Number" target="_blank">numéro international normalisé du livre (ISBN)</a> valide.
@@ -1525,56 +1784,67 @@ Le champ en cours de validation doit être un <a href="https://en.wikipedia.org/
 Le paramètre `taille` est facultatif et accepte deux valeurs possibles à savoir `10` et `13` qui permettent de valider respectivement les ISBN-10 et ISBN-13.
 
 <a name="regle-issn"></a>
+
 #### issn
 
 Le champ en cours de validation doit être un <a href="https://en.wikipedia.org/wiki/International_Standard_Serial_Number" target="_blank">numéro de série international normalisé (ISSN)</a> valide.
 
 <a name="regle-json"></a>
+
 #### json
 
 Le champ en cours de validation doit être une chaîne JSON valide.
 
 <a name="regle-jwt"></a>
+
 #### jwt
 
 Le champ en cours de validation doit être au format d'un <a href="https://en.wikipedia.org/wiki/JSON_Web_Token" target="_blank">jeton Web JSON</a>.
 
 <a name="regle-kebabcase"></a>
+
 #### kebabcase
 
 Le champ en cours de validation doit être formaté en <a href="https://en.wikipedia.org/wiki/Letter_case#Kebab_case" target="_blank">Kebab Case</a>.
 
 <a name="regle-lt"></a>
+
 #### lt:`champ`|`valeur`
 
 Le champ en cours de validation doit être inférieur au `champ` ou la `valeur` donné. Les deux champs doivent être du même type. Les chaînes de caractères, les nombres, les tableaux et les fichiers sont évalués en utilisant les mêmes conventions que la règle [`size`](#regle-size).
 
 <a name="regle-lte"></a>
+
 #### lte:`champ`|`valeur`
 
 Le champ en cours de validation doit être inférieur ou égal au `champ` ou la `valeur` donné. Les deux champs doivent être du même type. Les chaînes de caractères, les nombres, les tableaux et les fichiers sont évalués en utilisant les mêmes conventions que la règle [`size`](#regle-size).
 
 <a name="regle-lowercase"></a>
+
 #### lowercase
 
 Le champ en cours de validation doit être en minuscules.
 
 <a name="regle-mac"></a>
+
 #### mac_address
 
 Le champ en cours de validation doit être une adresse MAC.
 
 <a name="regle-max"></a>
+
 #### max:`valeur`
 
 Le champ en cours de validation doit être inférieur ou égal à une `valeur` maximale. Les chaînes de caractères, les nombres, les tableaux et les fichiers sont évalués de la même manière que la règle [`size`](#regle-size).
 
 <a name="regle-max-digits"></a>
+
 #### max_digits:`valeur`
 
 L'entier à valider doit avoir une longueur maximale de `valeur`.
 
 <a name="regle-mimes"></a>
+
 #### mimes:_foo_,_bar_...
 
 Le fichier en cours de validation doit correspondre à l'un des types MIME indiqués :
@@ -1586,6 +1856,7 @@ Le fichier en cours de validation doit correspondre à l'un des types MIME indiq
 Pour déterminer le type MIME du fichier téléchargé, le contenu du fichier est lu et le framework tente de deviner le type MIME, qui peut être différent du type MIME fourni par le client.
 
 <a name="regle-mimetypes"></a>
+
 #### mimes:_foo_,_bar_...
 
 Le fichier en cours de validation doit avoir un type MIME correspondant à l'une des extensions énumérées :
@@ -1599,52 +1870,62 @@ Même si vous ne devez spécifier que les extensions, cette règle valide en fai
 <a href="https://svn.apache.org/repos/asf/httpd/httpd/trunk/docs/conf/mime.types" target="_blank">https://svn.apache.org/repos/asf/httpd/httpd/trunk/docs/conf/mime.types</a>
 
 <a name="types-mime-et-extensions"></a>
+
 ###### Types MIME et extensions
 
 Cette règle de validation ne vérifie pas la concordance entre le type MIME et l'extension que l'utilisateur a attribuée au fichier. Par exemple, la règle de validation `mimes:png` considère qu'un fichier contenant du contenu PNG valide est une image PNG valide, même si le fichier s'appelle `photo.txt`. Si vous souhaitez valider l'extension du fichier attribuée par l'utilisateur, vous pouvez utiliser la règle `ext`.
 
 <a name="regle-min"></a>
+
 #### min:`valeur`
 
 Le champ en cours de validation doit avoir une `valeur` minimale. Les chaînes de caractères, les nombres, les tableaux et les fichiers sont évalués de la même manière que la règle [`size`](#regle-size).
 
 <a name="regle-min-digits"></a>
+
 #### min_digits:`valeur`
 
 L'entier à valider doit avoir une longueur minimale de `valeur`.
 
 <a name="regle-missing"></a>
+
 #### missing
 
 Le champ en cours de validation ne doit pas être présent dans les données d'entrée.
 
 <a name="regle-missing-if"></a>
+
 #### missing_if:`autrechamp`,`valeur`,...
 
 Le champ en cours de validation ne doit pas être présent si le champ `autrechamp` est égal à une `valeur` quelconque.
 
 <a name="regle-missing-unless"></a>
+
 #### missing_unless:`autrechamp`,`valeur`,...
 
 Le champ en cours de validation ne doit pas être présent à moins que le champ `autrechamp` ne soit égal à une `valeur` quelconque.
 
 <a name="regle-missing-with"></a>
-#### missing\_with:_foo_,_bar_,...
+
+#### missing_with:_foo_,_bar_,...
 
 Le champ en cours de validation ne doit être présent que si l'un des autres champs spécifiés est présent.
 
 <a name="regle-missing-with-all"></a>
-#### missing\_with\_all:_foo_,_bar_,...
+
+#### missing_with_all:_foo_,_bar_,...
 
 Le champ en cours de validation ne doit être présent que si tous les autres champs spécifiés sont présents.
 
 <a name="regle-multiple-of"></a>
+
 #### multiple_of:`valeur`
 
 Le champ en cours de validation doit être un multiple de la `valeur`.
 
 <a name="regle-not-in"></a>
-#### not\_in:_foo_,_bar_,...
+
+#### not_in:_foo_,_bar_,...
 
 Le champ en cours de validation ne doit pas être inclus dans la liste de valeurs donnée. La méthode `Rule::notIn` peut être utilisée pour construire la règle de manière fluide :
 
@@ -1660,11 +1941,13 @@ Validator::make($data, [
 ```
 
 <a name="regle-not-in-array"></a>
-#### not\_in\_array:`autrechamp`
+
+#### not_in_array:`autrechamp`
 
 Le champ en cours de validation ne doit pas exister dans les valeurs d'un autre champ.
 
 <a name="regle-not-regex"></a>
+
 #### not_regex:`pattern`
 
 Le champ en cours de validation ne doit pas correspondre à l'expression régulière donnée.
@@ -1675,31 +1958,37 @@ En interne, cette règle utilise la fonction PHP `preg_match`. Le `pattern` spé
 > Lorsque vous utilisez les motifs `regex` / `not_regex`, il peut être nécessaire de spécifier vos règles de validation à l'aide d'un tableau au lieu d'utiliser les délimiteurs `|`, en particulier si l'expression régulière contient un caractère `|`.
 
 <a name="regle-nullable"></a>
+
 #### nullable
 
 Le champ en cours de validation peut être `null`.
 
 <a name="regle-numeric"></a>
+
 #### numeric
 
 Le champ en cours de validation doit être <a href="https://www.php.net/manual/en/function.is-numeric.php" target="_blank">numérique</a>.
 
 <a name="regle-odd-number"></a>
+
 #### odd_number
 
 Le champ en cours de validation doit être un nombre impair.
 
 <a name="regle-pascalcase"></a>
+
 #### pascalcase
 
 Le champ en cours de validation doit être formaté en <a href="https://en.wikipedia.org/wiki/Letter_case#Special_case_styles" target="_blank">Pascal Case</a>.
 
 <a name="regle-password"></a>
+
 #### password
 
 Le champ en cours de validation doit être un mot de passe **valide du point de vue de la forme**. Ceci est principalement utilisé pour la validation des formulaire d'inscription. Consulter la section consacrée à la [validation de mot de passe](#validation-de-mot-de-passe) pour en savoir plus.
 
 <a name="regle-pattern"></a>
+
 #### pattern:`taille`,`separateur`
 
 Le champ en cours de validation doit avoir le même motif correspondant aux paramètres de la règle. Une chaîne de caractères séparée par `separator` et dont chaque bloc a une taille égale à `taille`.
@@ -1724,9 +2013,10 @@ $v4->passes(); // true
 ```
 
 <a name="regle-phone"></a>
+
 #### phone:`countrycode`
 
-Le champ en cours de validation doit être un numéro de téléphone valide. 
+Le champ en cours de validation doit être un numéro de téléphone valide.
 
 ```php
 $post = [
@@ -1753,15 +2043,17 @@ $v5->passes(); // false
 ```
 
 > **Note**  
-> Cette règle utilise un ensemble d'expression régulières pour valider les données.   
+> Cette règle utilise un ensemble d'expression régulières pour valider les données.  
 > Si le paramètre `countrycode` n'est pas spécifié, la règle tentera de faire une validation sommaire.
 
 <a name="regle-port"></a>
+
 #### port
 
 Le champ en cours de validation doit être un numéro de port valide.
 
 <a name="regle-postalcode"></a>
+
 #### postalcode:_foo_,_bar_
 
 Le champ en cours de validation doit être un <a href="https://en.wikipedia.org/wiki/Postal_code" target="_blank">code postal</a> correspondant à l'un des pays donnés en paramètres.
@@ -1774,7 +2066,7 @@ $post = [
     'far' => 'A9A 9A9',
     'faz' => '123-4567',
 ];
-    
+
 $v1 = Validator::make($post, ['foo' => 'postalcode:de']);
 $v1->passes(); // true
 
@@ -1802,40 +2094,46 @@ $post = [
     'bar' => 'A9A 9A9',
     'country' => 'de',
 ];
-    
+
 $v1 = Validator::make($post, ['foo' => Rule::postalcode()->reference('country')]);
 $v1->passes(); // true
-    
+
 $v2 = Validator::make($post, ['bar' => Rule::postalcode()->reference('country')]);
 $v2->passes(); // false
 ```
 
 <a name="regle-present"></a>
+
 #### present
 
 Le champ en cours de validation doit exister dans les données d'entrée.
 
 <a name="regle-present-if"></a>
+
 #### present_if:`autrechamp`,`valeur`
 
 Le champ en cours de validation doit être présent si le champ `autrechamp` est égal à une `valeur` quelconque.
 
 <a name="regle-present-unless"></a>
+
 #### present_unless:`autrechamp`,`valeur`
 
 Le champ en cours de validation doit être présent à moins que le champ `autrechamp` ne soit égal à une `valeur` quelconque.
 
 <a name="regle-present-with"></a>
-#### present\_with:_foo_,_bar_,...
+
+#### present_with:_foo_,_bar_,...
 
 Le champ en cours de validation ne doit être présent que **si l'un** des autres champs spécifiés est présent.
 
 <a name="regle-present-with-all"></a>
-#### present\_with\_all:_foo_,_bar_,...
+
+#### present_with_all:_foo_,_bar_,...
 
 Le champ en cours de validation ne doit être présent que **si tous** les autres champs spécifiés sont présents.
 
 <a name="regle-prohibited"></a>
+
 #### prohibited
 
 Le champ en cours de validation doit être absent ou vide. Un champ est "vide" s'il répond à l'un des critères suivants :
@@ -1846,6 +2144,7 @@ Le champ en cours de validation doit être absent ou vide. Un champ est "vide" s
 - La valeur est un fichier téléchargé dont le chemin d'accès est vide.
 
 <a name="regle-prohibited-if"></a>
+
 #### prohibited_if:`autrechamp`,`valeur`,...
 
 Le champ en cours de validation doit être absent ou vide si le champ `autrechamp` est égal à une `valeur` quelconque. Un champ est "vide" s'il répond à l'un des critères suivants :
@@ -1856,6 +2155,7 @@ Le champ en cours de validation doit être absent ou vide si le champ `autrecham
 - La valeur est un fichier téléchargé dont le chemin d'accès est vide.
 
 <a name="regle-prohibited-unless"></a>
+
 #### prohibited_unless:`autrechamp`,`valeur`,...
 
 Le champ soumis à la validation doit être absent ou vide, à moins que le champ `autrechamp` ne soit égal à une `valeur` quelconque. Un champ est "vide" s'il répond à l'un des critères suivants :
@@ -1866,6 +2166,7 @@ Le champ soumis à la validation doit être absent ou vide, à moins que le cham
 - La valeur est un fichier téléchargé dont le chemin d'accès est vide
 
 <a name="regle-prohibits"></a>
+
 #### prohibits:`autreschamps`,...
 
 Si le champ en cours de validation n'est pas manquant ou vide, tous les champs `autreschamps` doivent être manquants ou vides. Un champ est "vide" s'il répond à l'un des critères suivants :
@@ -1876,6 +2177,7 @@ Si le champ en cours de validation n'est pas manquant ou vide, tous les champs `
 - La valeur est un fichier téléchargé dont le chemin d'accès est vide
 
 <a name="regle-regex"></a>
+
 #### regex:`pattern`
 
 Le champ en cours de validation doit correspondre à l'expression régulière donnée.
@@ -1886,6 +2188,7 @@ En interne, cette règle utilise la fonction PHP `preg_match`. Le pattern spéci
 > Lors de l'utilisation des motifs `regex` / `not_regex`, il peut être nécessaire de spécifier les règles dans un tableau au lieu d'utiliser les délimiteurs `|`, en particulier si l'expression régulière contient un caractère `|`.
 
 <a name="regle-required"></a>
+
 #### required
 
 Le champ à valider doit être présent dans les données d'entrée et ne doit pas être vide. Un champ est "vide" s'il répond à l'un des critères suivants :
@@ -1896,6 +2199,7 @@ Le champ à valider doit être présent dans les données d'entrée et ne doit p
 - La valeur est un fichier téléchargé dont le chemin d'accès est vide
 
 <a name="regle-required-if"></a>
+
 #### required_if:`autrechamp`,`valeur`,...
 
 Le champ en cours de validation doit être présent et non vide si le champ `autrechamp` est égal à une `valeur` quelconque.
@@ -1916,61 +2220,73 @@ Validator::make($this->request->all(), [
 ```
 
 <a name="regle-required-if-accepted"></a>
-#### required\_if\_accepted:`autrechamp`
+
+#### required_if_accepted:`autrechamp`
 
 Le champ en cours de validation doit être présent et non vide si le champ `autrechamp` est égal à `yes`, `on`, `1`, `"1"`, `true`, ou `"true"`.
 
 <a name="regle-required-if-declined"></a>
-#### required\_if\_declined:`autrechamp`
+
+#### required_if_declined:`autrechamp`
 
 Le champ en cours de validation doit être présent et non vide si le champ `autrechamp` est égal à `no`, `off`, `0`, `"0"`, `false`, ou `"false"`.
 
 <a name="regle-required-unless"></a>
+
 #### required_unless:`autrechamp`,`valeur`,...
 
 Le champ en cours de validation doit être présent et non vide, sauf si le champ `autrechamp` est égal à n'importe quelle `valeur`. Cela signifie également que `autrechamp` doit être présent dans les données de la requête, sauf si `valeur` est `null`. Si `valeur` est `null` (`required_unless:name,null`), le champ en cours de validation sera obligatoire sauf si le champ de comparaison est `null` ou si le champ de comparaison est absent des données de la requête.
 
 <a name="regle-required-with"></a>
-#### required\_with:_foo_,_bar_,...
+
+#### required_with:_foo_,_bar_,...
 
 Le champ en cours de validation doit être présent et non vide **uniquement si** l'un des autres champs spécifiés est présent et non vide.
 
 <a name="regle-required-with-all"></a>
-#### required\_with\_all:_foo_,_bar_,...
+
+#### required_with_all:_foo_,_bar_,...
 
 Le champ en cours de validation ne doit être présent et non vide **que si** tous les autres champs spécifiés sont présents et non vides.
 
 <a name="regle-required-without"></a>
-#### required\_without:_foo_,_bar_,...
+
+#### required_without:_foo_,_bar_,...
 
 Le champ en cours de validation doit être présent et non vide **uniquement lorsque** l'un des autres champs spécifiés est vide ou non présent.
 
 <a name="regle-required-without-all"></a>
-#### required\_without\_all:_foo_,_bar_,...
+
+#### required_without_all:_foo_,_bar_,...
 
 Le champ en cours de validation doit être présent et non vide **uniquement lorsque** tous les autres champs spécifiés sont vides ou non présents.
 
 <a name="regle-same"></a>
+
 #### same:`champ`
 
 Le `champ` donné doit correspondre au champ en cours de validation.
 
 <a name="regle-semver"></a>
+
 #### semver
 
 Le champ en cours de validation doit être un numéro de version valide utilisant le <a href="https://semver.org/" target="_blank">Versioning Semantique</a>.
 
 <a name="regle-slash-end-of-string"></a>
-#### slash\_end\_of\_string
+
+#### slash_end_of_string
 
 Le champ en cours de validation doit se terminer par un `slash`.
 
 <a name="regle-slug"></a>
+
 #### slug
 
 Le champ en cours de validation doit être un <a href="https://en.wikipedia.org/wiki/Clean_URL#Slug" target="_blank">texte court adapté à l'utilisateur et au référencement (slug)</a>.
 
 <a name="regle-size"></a>
+
 #### size:`valeur`
 
 Le champ en cours de validation doit avoir une taille correspondant à la `valeur` donnée. Pour les données de type chaîne, la `valeur` correspond au nombre de caractères. Pour les données numériques, la `valeur` correspond à une valeur entière donnée (l'attribut doit également avoir la règle `numeric` ou `integer`). Pour un tableau, la `valeur` correspond au nombre d'éléments du tableau. Pour les fichiers, `valeur` correspond à la taille du fichier en kilo-octets. Voyons quelques exemples :
@@ -1990,30 +2306,35 @@ Le champ en cours de validation doit avoir une taille correspondant à la `valeu
 ```
 
 <a name="regle-snakecase"></a>
+
 #### snakecase
 
 Le champ en cours de validation doit être formaté en <a href="https://en.wikipedia.org/wiki/Snake_case" target="_blank">Snake Case</a>.
 
 <a name="regle-starts-with"></a>
-#### starts\_with:_foo_,_bar_,...
+
+#### starts_with:_foo_,_bar_,...
 
 Le champ en cours de validation doit commencer par l'une des valeurs données.
 
 <a name="regle-string"></a>
+
 #### string
 
 Le champ soumis à validation doit être une chaîne de caractères. Si vous souhaitez que le champ puisse également être `null`, vous devez lui attribuer la règle `nullable`.
 
 <a name="regle-time"></a>
+
 #### time:`mode`
 
 Le champ en cours de validation doit être une heure valide dont le format est `H:i`.
 
-Le paramètre `mode` n'est pas obligatoire mais si vous le définissez à `strict`, le format de l'heure devra être `H:i:s`.  
-  
+Le paramètre `mode` n'est pas obligatoire mais si vous le définissez à `strict`, le format de l'heure devra être `H:i:s`.
+
 Cette règle est un raccourcir de la règle `date:H:i:s`.
 
 <a name="regle-timezone"></a>
+
 #### timezone
 
 Le champ en cours de validation doit être un identifiant de fuseau horaire valide selon la méthode `DateTimeZone::listIdentifiers`.
@@ -2029,16 +2350,19 @@ Les arguments <a href="https://www.php.net/manual/en/datetimezone.listidentifier
 ```
 
 <a name="regle-titlecase"></a>
+
 #### titlecase
 
 Le champ en cours de validation doit être formaté en <a href="https://en.wikipedia.org/wiki/Title_case" target="_blank">Title Case</a>.
 
 <a name="regle-ulid"></a>
+
 #### ulid
 
 Le champ en cours de validation doit être un <a href="https://github.com/ulid/spec" target="_blank">ULID (Universally Unique Lexicographically Sortable Identifier)</a> valide.
 
 <a name="regle-unique"></a>
+
 #### unique:`table`,`colonne`
 
 > **Note**  
@@ -2116,16 +2440,19 @@ Vous pouvez spécifier des conditions de requête supplémentaires en personnali
 ```
 
 <a name="regle-uploaded-file"></a>
+
 #### uploaded_file
 
 Le champ en cours de validation doit être un fichier téléchargé avec succès.
 
 <a name="regle-uppercase"></a>
+
 #### uppercase
 
 Le champ en cours de validation doit être en majuscules.
 
 <a name="regle-url"></a>
+
 #### url
 
 Le champ en cours de validation doit être une URL valide.
@@ -2139,24 +2466,29 @@ Si vous souhaitez spécifier les protocoles URL qui doivent être considérés c
 ```
 
 <a name="regle-username"></a>
+
 #### username
 
 Le champ en cours de validation doit être un nom d'utilisateur valide. Il doit être composé de caractères alphanumériques, de caractères de soulignement, de caractères moins et commencer par un caractère alphabétique. Les caractères de soulignement et de minoration multiples ne sont pas autorisés. Les caractères de soulignement et de minoration ne sont pas autorisés au début ou à la fin.
 
 <a name="regle-uuid"></a>
+
 #### uuid
 
 Le champ en cours de validation doit être un identifiant universel unique (UUID) RFC 4122 (version 1, 3, 4 ou 5) valide.
 
 <a name="regle-vatid"></a>
+
 #### vatid
 
 Le champ en cours de validation doit être <a href="https://en.wikipedia.org/wiki/VAT_identification_number" target="_blank">un identifiant européen de TVA</a> (ex: _EL123456789123_)
 
 <a name="ajout-conditionnel-de-regles"></a>
+
 ## Ajout conditionnel de règles
 
 <a name="validation-en-cas-de-presence"></a>
+
 ### Validation en cas de présence
 
 Dans certaines situations, vous pouvez souhaiter exécuter des contrôles de validation sur un champ **uniquement** si ce champ est présent dans les données à valider. Pour y parvenir rapidement, ajoutez la règle `sometimes` à votre liste de règles :
@@ -2173,6 +2505,7 @@ Dans l'exemple ci-dessus, le champ `email` ne sera validé que s'il est présent
 > Si vous essayez de valider un champ qui devrait toujours être présent mais qui peut être vide, consultez cette [note sur les champs facultatifs](#optional-vs-nullable).
 
 <a name="optional-vs-nullable"></a>
+
 #### Optional Vs Nullable
 
 Il arrive que des attributs soient omis ou qu'ils soient nuls. Ces cas doivent être traités avec précaution et donner lieu à des résultats différents après la validation.
@@ -2194,6 +2527,7 @@ Parfois, au lieu que l'attribut soit facultatif, il doit être indéfini, c'est-
 > La prochaine version majeure de cette bibliothèque supprimera cette manipulation et fera en sorte que ce type de définition exige que le champ soit à la fois présent et ait une valeur qui ne soit pas vide (à moins que vide ne soit spécifiquement autorisé). Pour autoriser les valeurs nulles, la règle `nullable` devra être explicitement définie. Il est donc recommandé de toujours utiliser `nullable` ou `sometimes`.
 
 <a name="validation-des-tableaux"></a>
+
 ## Validation des tableaux
 
 Le validateur de BlitzPHP peut valider des tableaux de données complexes en utilisant la notation par points (`.`) pour définir la structure du tableau. Il existe quelques variantes et quelques cas limites dont il faut tenir compte pour éviter les problèmes.
@@ -2270,6 +2604,7 @@ Pour éviter tout problème, vous devez vous assurer que les données ne compren
 ```
 
 <a name="validation-des-donnees-d-un-tableau-imbrique"></a>
+
 ### Règles de validation dépendantes et tableaux de données
 
 Certaines règles sont utilisées pour déterminer la présence ou la nécessité de certaines clés. Elles utilisent généralement le nom de la clé standard, par exemple : `confirm_password` doit être identique au champ `password`, de sorte que la règle s'écrit : `same:password`.
@@ -2301,6 +2636,7 @@ Et un tableau de tableaux :
 ```
 
 <a name="validation-des-donnees-d-un-tableau-imbrique"></a>
+
 ### Validation des données d'un tableau imbriqué
 
 La validation des champs de saisie d'un formulaire basé sur un tableau imbriqué ne doit pas être une corvée. Vous pouvez utiliser la "notation par points" pour valider les attributs à l'intérieur d'un tableau. Par exemple, si la requête HTTP entrante contient un champ `photos[profil]`, vous pouvez le valider comme suit :
@@ -2333,6 +2669,7 @@ De même, vous pouvez utiliser le caractère `*` pour spécifier des [messages d
 ```
 
 <a name="validation-des-fichiers"></a>
+
 ## Validation des fichiers
 
 BlitzPHP fournit une variété de règles de validation qui peuvent être utilisées pour valider les fichiers téléchargés, telles que `mimes`, `image`, `min` et `max`. Bien que vous soyez libre de spécifier ces règles individuellement lors de la validation des fichiers, BlitzPHP offre également un constructeur de règles de validation de fichiers fluide que vous pouvez trouver pratique :
@@ -2340,7 +2677,7 @@ BlitzPHP fournit une variété de règles de validation qui peuvent être utilis
 ```php
 use BlitzPHP\Validation\Validator;
 use BlitzPHP\Validation\Rule;
- 
+
 Validator::validate($input, [
     'attachment' => [
         'required',
@@ -2374,6 +2711,7 @@ Validator::validate($input, [
 > Pour plus d'informations sur la validation des dimensions des images, voir [la documentation sur les règles de dimension](#regle-dimensions).
 
 <a name="tailles-des-fichiers"></a>
+
 #### Tailles des fichiers
 
 Par commodité, les tailles minimale et maximale des fichiers peuvent être spécifiées sous la forme d'une chaîne de caractères avec un suffixe indiquant les unités de taille du fichier. Les suffixes `kb`, `mb`, `gb` et `tb` sont pris en charge :
@@ -2383,6 +2721,7 @@ Rule::file()->image()->min('1kb')->max('10mb')
 ```
 
 <a name="types-des-fichiers"></a>
+
 #### Types des fichiers
 
 Même si vous ne devez spécifier que les extensions lorsque vous invoquez la méthode `types`, cette méthode valide en fait le type MIME du fichier en lisant le contenu du fichier et en devinant son type MIME. Une liste complète des types MIME et de leurs extensions correspondantes est disponible à l'adresse suivante :
@@ -2390,6 +2729,7 @@ Même si vous ne devez spécifier que les extensions lorsque vous invoquez la m�
 <a href="https://svn.apache.org/repos/asf/httpd/httpd/trunk/docs/conf/mime.types" target="_blank">https://svn.apache.org/repos/asf/httpd/httpd/trunk/docs/conf/mime.types</a>
 
 <a name="validation-de-mot-de-passe"></a>
+
 ## Validation de mot de passe
 
 Pour s'assurer que les mots de passe ont un niveau de complexité adéquat, vous pouvez utiliser la règle `password` de BlitzPHP :
@@ -2397,7 +2737,7 @@ Pour s'assurer que les mots de passe ont un niveau de complexité adéquat, vous
 ```php
 use BlitzPHP\validation\Validator;
 use BlitzPHP\Validation\Rule;
- 
+
 $validator = Validator::make($this->request->all(), [
     'password' => ['required', 'confirmed', Rule::password()->min(8)],
 ]);
@@ -2408,16 +2748,16 @@ L'objet `Password rule` vous permet de personnaliser facilement les exigences de
 ```php
 // Exige au moins 8 caractères...
 Rule::password()->min(8)
- 
+
 // Exige au moins une lettre...
 Rule::password()->min(8)->letters()
- 
+
 // Exige au moins une lettre majuscule et une lettre minuscule...
 Rule::password()->min(8)->mixedCase()
- 
+
 // Exige au moins un chiffre...
 Rule::password()->min(8)->numbers()
- 
+
 // Requiert au moins un symbole...
 Rule::password()->min(8)->symbols()
 ```
@@ -2451,6 +2791,7 @@ Rule::password()
 ```
 
 <a name="definition-des-regles-de-mot-de-passe-par-defaut"></a>
+
 #### Définition des règles de mot de passe par défaut
 
 Vous pouvez trouver pratique de spécifier les règles de validation par défaut pour les mots de passe à un seul endroit de votre application. Vous pouvez facilement y parvenir en utilisant la méthode `Password::defaults`, qui accepte une closure. La closure donnée à la méthode `defaults` doit renvoyer la configuration par défaut de la règle `Password`. En règle générale, la règle `defaults` doit être appelée à partir de l'événement `app:init` ou `pre_system` d'un écouteur d'événement de votre application :
@@ -2474,7 +2815,7 @@ class AppListener implements EventListenerInterface
         $event->on('app:init', function () {
             Password::defaults(function () {
                 $rule = Password::min(8);
- 
+
                 return is_prod()
                     ? $rule->mixedCase()->uncompromised()
                     : $rule;
@@ -2495,18 +2836,20 @@ Il peut arriver que vous souhaitiez ajouter des règles de validation supplémen
 ```php
 use App\Rules\ZxcvbnRule;
 use Dimtrovich\Validation\Rules\Password;
- 
+
 Password::defaults(function () {
     $rule = Password::min(8)->rules([new ZxcvbnRule]);
- 
+
     // ...
 });
 ```
 
 <a name="regles-de-validation-personnalisees"></a>
+
 ## Règles de validation personnalisées
 
 <a name="utilisation-des-objets-de-regles"></a>
+
 ### Utilisation des objets de règles
 
 BlitzPHP fournit une variété de règles de validation utiles ; cependant, vous pouvez souhaiter spécifier certaines de vos propres règles. L'une des méthodes pour enregistrer des règles de validation personnalisées consiste à utiliser des objets de règles. Pour générer un nouvel objet règle, vous pouvez utiliser la commande Klinge `make:rule`. Utilisons cette commande pour générer une règle qui vérifie qu'une chaîne de caractères commence par une lettre majuscule. BlitzPHP placera la nouvelle règle dans le répertoire `/app/Rules`. Si ce répertoire n'existe pas, BlitzPHP le créera lorsque vous exécuterez la commande Klinge pour créer votre règle :
@@ -2519,11 +2862,11 @@ Une fois la règle créée, nous sommes prêts à définir son comportement. Un 
 
 ```php
 <?php
- 
+
 namespace App\Rules;
- 
+
 use BlitzPHP\Validation\Rules\AbstractRule;
- 
+
 class StartWithUppercase extends AbstractRule
 {
     /**
@@ -2543,32 +2886,33 @@ Une fois la règle définie, vous pouvez l'attacher à un validateur avec vos au
 ```php
 use App\Rules\StartWithUppercase;
 use BlitzPHP\Validation\Validator;
- 
+
 $validator = Validator::make($this->request->all(), [
     'name' => ['required', 'string', new StartWithUppercase],
 ]);
 ```
 
 <a name="decouverte-automatique-des-regles"></a>
+
 #### Découverte automatique des règles
 
 BlitzPHP peut découvrir automatiquement tous les fichiers règle que vous avez créés dans n’importe quel namespace défini. Cela permet une utilisation simple de toutes les règles de validation disponible. Pour qu'un fichier de règle personnalisée soit découvert, il doit répondre aux exigences suivantes :
 
-* Son namespace doit être accessible via Composer (pour des package tiers) ou défini dans `app/Config/Autoload.php`
-* À l’intérieur du namespace, le fichier doit se trouver dans le dossier `{namespace}/Rules`
-* Il doit étendre `BlitzPHP\Validation\Rules\AbstractRule`
+- Son namespace doit être accessible via Composer (pour des package tiers) ou défini dans `app/Config/Autoload.php`
+- À l’intérieur du namespace, le fichier doit se trouver dans le dossier `{namespace}/Rules`
+- Il doit étendre `BlitzPHP\Validation\Rules\AbstractRule`
 
 Lorsqu'un règle respecte ces conditions, elle est automatiquement découverte et peut être utilisée sous forme de chaîne ou via la classe `Rule`:
 
 ```php
 use BlitzPHP\Validation\Rule;
 use BlitzPHP\Validation\Validator;
- 
+
 $validator = Validator::make($this->request->all(), [
     'name' => 'required|string|start_with_uppercase',
 ]);
 
-// ou 
+// ou
 
 $validator = Validator::make($this->request->all(), [
     'name' => ['required', 'string', Rule::startWithUppercase()],
@@ -2579,21 +2923,22 @@ $validator = Validator::make($this->request->all(), [
 > Le nom de la classe est transformé en <a href="https://en.wikipedia.org/wiki/Snake_case" target="_blank">snake case</a> pour que la règle soit utilisée sous forme de chaîne de caractère et en <a href="https://en.wikipedia.org/wiki/Camel_case" target="_blank">camel case</a> lorsque la règle doit être utilisée via la classe `Rule`.
 
 <a name="definition-du-nom-de-la-regle"></a>
+
 #### Définition du nom de la règle
 
 Par défaut, BlitzPHP utilise le nom de la classe pour déterminer le nom de la règle. Si vous voulez donner un nom particulier à votre règle, vous devez ajouter la constante NAME à votre classe.
 
 ```php
 <?php
- 
+
 namespace App\Rules;
- 
+
 use BlitzPHP\Validation\Rules\AbstractRule;
- 
+
 class StartWithUppercase extends AbstractRule
 {
     protected const NAME = 'swu';
- 
+
     // ...
 }
 ```
@@ -2602,12 +2947,12 @@ Une fois ceci étant fait, vous pourriez utiliser votre nom personnalisé pour v
 
 ```php
 use BlitzPHP\Validation\Validator;
- 
+
 $validator = Validator::make($this->request->all(), [
     'name' => 'required|string|swu',
 ]);
 
-// ou 
+// ou
 
 $validator = Validator::make($this->request->all(), [
     'name' => ['required', 'string', Rule::swu()],
@@ -2615,21 +2960,22 @@ $validator = Validator::make($this->request->all(), [
 ```
 
 <a name="message-d-erreur"></a>
+
 #### Message d'erreur
 
 En utilisant la propriété `message` de votre classe de validation, vous pouvez définir le message d'erreur qui sera afficher en cas d’échec de validation.
 
 ```php
 <?php
- 
+
 namespace App\Rules;
- 
+
 use BlitzPHP\Validation\Rules\AbstractRule;
- 
+
 class StartWithUppercase extends AbstractRule
 {
     protected $message = "The :attribute must be started with uppercase";
- 
+
     // ...
 }
 ```
@@ -2638,20 +2984,22 @@ Au lieu de fournir un message d'erreur littéral à la propriété `$message`, v
 
 ```php
 <?php
- 
+
 /* app/Rules/en/Validation.php */
- 
+
 return [
     'swu' => 'The :attribute must be started with uppercase'
 ];
 ```
 
 <a name="utilisation-d-une-closure"></a>
+
 ### Utilisation d'une closure
 
 Si vous n'avez besoin de la fonctionnalité d'une règle personnalisée qu'une seule fois dans votre application, vous pouvez utiliser une closure au lieu d'un objet règle. Voir [la documentation sur la regle `callback`](#regle-callback) pour plus de détails.
 
 <a name="regles-implicites"></a>
+
 ## Règles implicites
 
 Une règle implicite est une règle qui, si elle est invalide, ignore les règles suivantes. Par exemple, si l'attribut n'a pas satisfait aux règles `required*`, les règles suivantes seront invalides. Pour éviter une validation et des messages d'erreur inutiles, nous faisons en sorte que les règles `required*` soient implicites.
@@ -2669,6 +3017,7 @@ class YourCustomRule extends AbstractRule
 ```
 
 <a name="modifier-la-valeur"></a>
+
 ## Modifier la valeur
 
 Dans certains cas, vous pouvez souhaiter que votre règle personnalisée soit en mesure de modifier la valeur de l'attribut comme la règle `default`. Lors des vérifications de la règle actuelle et de la règle suivante, la valeur modifiée sera utilisée.
@@ -2699,6 +3048,7 @@ class YourCustomRule extends AbstractRule implements ModifyValue
 ```
 
 <a name="hook-before-validation"></a>
+
 ## Hook Before Validation
 
 Il se peut que vous souhaitiez faire quelques préparatifs avant de lancer la validation. Par exemple, la règle `uploaded_file` résoudra la valeur de l'attribut provenant de la structure de tableau `$_FILES` (indésirable) en un tableau bien organisé.
