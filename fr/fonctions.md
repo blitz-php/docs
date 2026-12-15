@@ -5,7 +5,7 @@ title: Fonctions globles
 <a name="introduction"></a>
 ## Introduction
 
-BlitzPHP met à votre disposition un ensemble de **fonctions globales** chargées automatiquement dès le démarrage de l'application (depuis `vendor/blitz-php/framework/src/Helpers/common.php`). Elles sont donc **toujours disponibles** dans vos contrôleurs, modèles, vues, routes et commandes CLI, sans qu'il soit nécessaire d'appeler [`helper()`](#fn-helper).
+BlitzPHP met à votre disposition un ensemble de **fonctions globales** chargées automatiquement dès le démarrage de l'application (réparties entre `vendor/blitz-php/framework/src/Helpers/common.php` pour les utilitaires généraux et `vendor/blitz-php/framework/src/Helpers/services.php` pour les helpers liés aux services). Elles sont donc **toujours disponibles** dans vos contrôleurs, modèles, vues, routes et commandes CLI, sans qu'il soit nécessaire d'appeler [`helper()`](#fn-helper).
 
 > **Note**  
 > Ne confondez pas ces fonctions globales permanentes avec les [helpers à la demande](/docs/{version}/helpers) (tels que `url`, `assets`, `date`, `number`, `filesystem`, `inflector`, etc.), qui doivent être chargés explicitement sauf configuration contraire. Pour ces derniers, consultez la page [Helpers BlitzPHP](/docs/{version}/helpers-blitzphp).
@@ -13,7 +13,7 @@ BlitzPHP met à votre disposition un ensemble de **fonctions globales** chargée
 <a name="surcharger-une-fonction-globale"></a>
 ### Surcharger une fonction globale
 
-Lors du démarrage, `Boot::loadCommonFunctions()` charge d'abord le fichier `app/Helpers/common.php` (s'il existe), **avant** le fichier système `common.php`. Toutes les fonctions globales du framework étant protégées par `if (! function_exists('...'))`, vous pouvez définir votre propre implémentation dans `app/Helpers/common.php` pour remplacer le comportement par défaut.
+Lors du démarrage, `Boot::loadCommonFunctions()` charge d'abord les fichiers applicatifs `app/Helpers/common.php` et `app/Helpers/services.php` (s'ils existent), **avant** les fichiers système correspondants. Toutes les fonctions globales du framework étant protégées par `if (! function_exists('...'))`, vous pouvez définir votre propre implémentation dans l'un ou l'autre de ces fichiers pour remplacer le comportement par défaut.
 
 <a name="index-des-fonctions"></a>
 ## Index des fonctions
