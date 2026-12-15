@@ -56,6 +56,7 @@ Le défi majeur d'un processus persistant est d'empêcher les données d'une req
 - **Réinitialisation des services (`Services::resetForWorkerMode()`)** : tous les services non listés dans `persistent_services` (`request`, `response`, `session`, `cookie`, `context`, `router`, `routes`, `timer`, `viewer`, etc.) sont détruits à la fin de chaque requête et recréés proprement à la suivante.
 - **Réinitialisation du `Dispatcher` et des middlewares** : `$app->resetForWorkerMode()` remet à zéro la requête, la réponse, le routeur, la file de middlewares, le contrôleur, les minutions et les nonces Kint.
 - **Réinitialisation des configurations (`Services::config()->reset()`)** : les éventuelles modifications de configuration effectuées à la volée pendant une requête sont annulées en fin de requête.
+- **Exécution des fonctions différées (`defer()`)** : les callbacks enregistrés via `defer()` sont exécutés juste après l'envoi de la réponse par FrankenPHP (avant la réinitialisation des services), puis le service `defer` est détruit avec les autres services non persistants.
 - **Persistance et contrôle de santé des connexions** : les connexions base de données et cache (`Redis`, `Memcached`) sont vérifiées (`ping()`) au début de chaque requête et rétablies automatiquement si elles ont expiré.
 
 <a name="demarrage"></a>

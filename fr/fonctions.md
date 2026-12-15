@@ -34,6 +34,7 @@ Lors du démarrage, `Boot::loadCommonFunctions()` charge d'abord le fichier `app
 [csrf_field](#fn-csrf-field)
 [csrf_meta](#fn-csrf-meta)
 [csrf_token](#fn-csrf-token)
+[defer](#fn-defer)
 [deprecation_warning](#fn-deprecation-warning)
 [env](#fn-env)
 [environment](#fn-environment)
@@ -767,3 +768,47 @@ Crée un objet proxy permettant de lire/modifier des propriétés privées ou pr
 $secret = invade($monObjet)->proprietePrivee;
 invade($monObjet)->methodePrivee('arg');
 ```
+
+<a name="fn-defer"></a>
+#### `defer(?callable $callback = null, ?string $name = null, bool $always = false): DeferredCallback|DeferredCallbackCollection`
+
+Diffère l'exécution d'une fonction de rappel jusqu'après l'envoi de la réponse HTTP au client (ou à la fin d'une commande Klinge), afin de garder votre application rapide et réactive pour des tâches simples (métriques, logs externes, notifications, purge) sans avoir à configurer de file d'attente dédiée.
+
+```php
+Route::post('/orders', function (Request $request) {
+    // Création de la commande...
+
+    defer(fn () => Metrics::reportOrder($order));
+
+    return $order;
+});
+```
+
+Par défaut, les fonctions différées ne sont exécutées que si la réponse HTTP (statut `< 400`) ou la commande Klinge réussit. Si vous souhaitez qu'un callback soit exécuté **même en cas d'erreur** (`4xx`, `5xx` ou échec CLI), chaînez `->always()` (ou passez `always: true`) :
+
+```php
+defer(fn () => Metrics::reportOrder($order))->always();
+```
+
+Pour **remplacer ou annuler** une fonction différée avant son exécution, donnez-lui un nom en second argument (ou via `->name('...')`), puis appelez `defer()->forget('nom')` :
+
+```php
+defer(fn () => Metrics::report(), 'reportMetrics');
+
+// Remplace la précédente si le même nom est réutilisé, ou l'annule :
+defer()->forget('reportMetrics');
+```
+
+Dans vos tests unitaires ou fonctionnels, vous pouvez désactiver le report et forcer l'exécution immédiate des callbacks avec `withoutDefer()` (puis réactiver avec `withDefer()`) :
+
+```php
+defer()->withoutDefer();
+
+// Tout appel à defer(...) s'exécute immédiatement ici...
+
+defer()->withDefer();
+```
+
+> **Note**  
+> En [mode Worker FrankenPHP](/docs/{version}/mode-worker), `defer()` est exécuté automatiquement après l'envoi de la réponse au client, juste avant la réinitialisation des services de la requête.  
+> Si l'extension PHP **Swoole** est chargée (qui déclare elle aussi une fonction globale `defer`), utilisez directement `service('defer')->add(...)`.
