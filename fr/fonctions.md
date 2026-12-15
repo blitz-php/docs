@@ -49,6 +49,7 @@ Lors du démarrage, `Boot::loadCommonFunctions()` charge d'abord le fichier `app
 [is_ajax_request](#fn-is-ajax-request)
 [is_cli](#fn-is-cli)
 [is_connected](#fn-is-connected)
+[is_down_for_maintenance](#fn-is-down-for-maintenance)
 [is_https](#fn-is-https)
 [is_localfile](#fn-is-localfile)
 [is_online](#fn-is-online)
@@ -436,6 +437,17 @@ Vérifie si la requête entrante utilise une connexion sécurisée HTTPS (`servi
 ```php
 if (! is_https()) {
     // Connexion non chiffrée
+}
+```
+
+<a name="fn-is-down-for-maintenance"></a>
+#### `is_down_for_maintenance(): bool`
+
+Retourne `true` si l'application est actuellement en [mode maintenance](/docs/{version}/deploiement#mode-maintenance) (`service('maintenance')->active()`).
+
+```php
+if (is_down_for_maintenance()) {
+    // ...
 }
 ```
 

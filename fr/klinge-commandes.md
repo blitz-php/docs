@@ -71,6 +71,41 @@ php klinge about --only=environnement,mode_worker --json
 > **Note**  
 > Vous pouvez enrichir la sortie de `about` depuis vos propres packages ou services grâce aux méthodes statiques `BlitzPHP\Cli\Commands\Config\About::add()` et `About::format()`.
 
+<a name="down"></a>
+### `down`
+
+Met l'application en mode maintenance (HTTP 503 par défaut).
+
+<div class="overflow-auto">
+
+Option | Description
+------ | -----------
+`--redirect` | URL vers laquelle rediriger toutes les requêtes
+`--render` | Vue à pré-rendre dès l'activation (ex: `errors/503`)
+`--retry` | Durée en secondes pour l'en-tête `Retry-After`
+`--refresh` | Durée en secondes pour l'en-tête `Refresh`
+`--secret` | Jeton secret permettant de contourner la maintenance
+`-g`, `--generate-secret` | Génère automatiquement un jeton secret de contournement
+`--status` | Code de statut HTTP retourné (`503` par défaut)
+`--message` | Message personnalisé affiché sur la page de maintenance
+`--except` | URIs exclues séparées par des virgules
+
+</div>
+
+```bash
+php klinge down --generate-secret --retry=60 --refresh=15
+php klinge down --message="Mise à jour en cours" --except="/up"
+```
+
+<a name="up"></a>
+### `up`
+
+Sort l'application du mode maintenance et rétablit le trafic normal.
+
+```bash
+php klinge up
+```
+
 <a name="env"></a>
 ### `env`
 

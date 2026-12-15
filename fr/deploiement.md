@@ -398,3 +398,56 @@ Vous pouvez modifier ou désactiver cette route dans `app/Config/routing.php` :
 > **Note**  
 > Si vous déclarez manuellement une route sur `/up` dans `app/Config/routes.php`, celle-ci reste toujours prioritaire.
 
+<a name="mode-maintenance"></a>
+## Mode maintenance
+
+Lorsque votre application est en mode maintenance, une vue dédiée (code HTTP **503**) est renvoyée pour toutes les requêtes entrantes (ou une réponse JSON pour les appels API/AJAX), grâce au middleware intégré `PreventRequestsDuringMaintenance`.
+
+### Activer le mode maintenance (`down`)
+
+```shell
+php klinge down
+```
+
+Options disponibles :
+
+- **`--refresh=15`** : envoie l'en-tête HTTP `Refresh` pour recharger automatiquement le navigateur après `15` secondes.
+- **`--retry=60`** : envoie l'en-tête HTTP `Retry-After` (en secondes) à destination des clients/robots.
+- **`--status=503`** : personnalise le code HTTP renvoyé (`503` par défaut).
+- **`--message="..."`** : affiche un message personnalisé sur la page (ou dans le JSON) de maintenance.
+- **`--redirect=/`** : redirige toutes les requêtes vers une URL précise (ex. une page d'information statique).
+- **`--render="errors/503"`** : pré-rend une vue dès l'activation et la sauvegarde sur disque/cache pour répondre sans dépendre des vues applicatives durant un déploiement.
+- **`--except="/up,webhooks/*"`** : autorise certaines URIs même pendant la maintenance.
+
+### Contourner le mode maintenance (`--secret` / `--generate-secret`)
+
+Pour permettre à votre équipe d'accéder normalement à l'application pendant la maintenance :
+
+```shell
+# Avec un jeton explicite
+php klinge down --secret="1630542a-246b-4b66-afa1-dd72a4c43515"
+
+# Ou en laissant Klinge générer un jeton aléatoire
+php klinge down --generate-secret
+```
+
+Visitez ensuite l'URL `https://votre-site.com/<votre-jeton>`. BlitzPHP émettra un cookie signé (`blitz_maintenance`) valable 12 heures puis vous redirigera vers `/`, vous permettant de naviguer normalement.
+
+### Désactiver le mode maintenance (`up`)
+
+```shell
+php klinge up
+```
+
+### Vue personnalisée
+
+Pour personnaliser l'affichage HTML de maintenance, créez votre propre vue dans `app/Views/errors/503.php`. Les variables `$status`, `$message`, `$retry`, `$refresh` et `$data` y sont disponibles.
+
+### Configuration avancée et mode multi-serveur
+
+Publiez et adaptez `app/Config/maintenance.php` via `php klinge config:publish maintenance` :
+
+- **Exclusions permanentes** (`'except' => ['/up', 'admin/*']`) ou dynamiques via `service('maintenance')->except([...])`.
+- **Mode multi-serveur** : définissez `maintenance.handler = cache` dans `.env` (ou `'handler' => 'cache'` dans `app/Config/maintenance.php`) afin de stocker l'état dans votre cache partagé (Redis/Memcached) en une seule commande `php klinge down`.
+- **Helper et événements** : utilisez `is_down_for_maintenance()` pour tester l'état courant et écoutez `'maintenance:enabled'` / `'maintenance:disabled'` si nécessaire.
+
