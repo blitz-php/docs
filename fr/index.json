@@ -44,6 +44,7 @@
         "Utilisation des collections" : "/docs/{version}/collections",
         "Contexte" : "/docs/{version}/contexte",
         "Verrous atomiques" : "/docs/{version}/verrous",
+        "Pipeline" : "/docs/{version}/pipeline",
         "Les contrats": "/docs/{version}/contrats",
         "Système d'évènements" : "/docs/{version}/evenements",
         "Stockage des fichiers" : "/docs/{version}/fichiers",

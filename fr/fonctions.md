@@ -65,6 +65,7 @@ Lors du démarrage, `Boot::loadCommonFunctions()` charge d'abord le fichier `app
 [on_dev](#fn-on-dev)
 [on_prod](#fn-on-prod)
 [on_test](#fn-on-test)
+[pipeline](#fn-pipeline)
 [pj](#fn-pj)
 [pr](#fn-pr)
 [purify](#fn-purify)
@@ -812,3 +813,14 @@ defer()->withDefer();
 > **Note**  
 > En [mode Worker FrankenPHP](/docs/{version}/mode-worker), `defer()` est exécuté automatiquement après l'envoi de la réponse au client, juste avant la réinitialisation des services de la requête.  
 > Si l'extension PHP **Swoole** est chargée (qui déclare elle aussi une fonction globale `defer`), utilisez directement `service('defer')->add(...)`.
+
+<a name="fn-pipeline"></a>
+#### `pipeline(mixed $passable = null): Pipeline`
+
+Crée une nouvelle instance de [`BlitzPHP\Pipeline\Pipeline`](/docs/{version}/pipeline) et y injecte optionnellement la donnée `$passable` à faire transiter à travers une séquence d'étapes.
+
+```php
+$resultat = pipeline($donnees)
+    ->through([EtapeUn::class, EtapeDeux::class])
+    ->thenReturn();
+```
