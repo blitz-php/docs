@@ -137,8 +137,10 @@ Méthode  | Description
 `->everyFiveMinutes();`  |  Exécute la tâche toutes les cinq minutes
 `->everyTenMinutes();`  |  Exécute la tâche toutes les dix minutes
 `->everyFifteenMinutes();`  |  Exécute la tâche toutes les quinze minutes
+`->everyTwentyMinutes();`  |  Exécute la tâche toutes les vingt minutes
 `->everyThirtyMinutes();`  |  Exécute la tâche toutes les trente minutes
 `->hourly(); / ->hourly(17);`  |  Exécute la tâche toutes les heures ou toutes les heures à 17 minutes.
+`->hourlyAt(17); / ->hourlyAt([15, 30, 45]);`  |  Exécute la tâche toutes les heures à une ou plusieurs minutes précises
 `->everyHour(3, 15);`  |  Exécute la tâche toutes les 3 heures à XX:15 heures
 `->betweenHours(6, 12);`  |  Exécute la tâche entre 6h et 12 heures
 `->hours([3, 10, 22]);`  |  Exécute la tâche à des heures précises (3, 10 et 22)
@@ -146,18 +148,47 @@ Méthode  | Description
 `->everyThreeHours($minutes = 0);`  |  Exécute la tâche toutes les trois heures
 `->everyFourHours($minutes = 0);`  |  Exécute la tâche toutes les quatre heures
 `->everySixHours($minutes = 0);`  |  Exécute la tâche toutes les six heures
+`->everyEightHours($minutes = 0);`  |  Exécute la tâche toutes les huit heures
+`->everyTwelveHours($minutes = 0);`  |  Exécute la tâche toutes les douze heures
+`->everyEvenHour($minutes = 0);`  |  Exécute la tâche toutes les heures paires
 `->everyOddHour($minutes = 0);`  |  Exécute la tâche toutes les heures impaires
 `->daily(); / ->daily('13:00');`  | Exécute la tâche tous les jours à minuit ou à 13:00
+`->at('13:00'); / ->dailyAt('13:00');`  | Exécute la tâche tous les jours à 13:00
+`->time('13:00');`  | Définit une heure précise d'exécution dans la journée
+`->twiceDaily(1, 13);`  | Exécute la tâche deux fois par jour (par défaut à 01:00 et 13:00)
+`->twiceDailyAt(1, 13, 15);`  | Exécute la tâche deux fois par jour à des heures et une minute précises (ex. 01:15 et 13:15)
+`->everyDay(); / ->everyDay(3, '08:30');`  | Exécute la tâche tous les jours ou tous les x jours à minuit (ou à l'heure indiquée)
+`->everyTwoDays($time = null);`  | Exécute la tâche tous les deux jours à minuit ou à l'heure indiquée
+`->everyThreeDays($time = null);`  | Exécute la tâche tous les trois jours à minuit ou à l'heure indiquée
+`->everyFourDays($time = null);`  | Exécute la tâche tous les quatre jours à minuit ou à l'heure indiquée
+`->everyFiveDays($time = null);`  | Exécute la tâche tous les cinq jours à minuit ou à l'heure indiquée
+`->everyTenDays($time = null);`  | Exécute la tâche tous les dix jours à minuit ou à l'heure indiquée
+`->weekly(); / ->weekly('08:00');`  | Exécute la tâche chaque semaine le dimanche à minuit ou à 08:00
+`->weeklyOn(1, '08:00'); / ->weeklyOn([1, 3, 5], '09:30');`  | Exécute la tâche chaque semaine à un ou plusieurs jours donnés (0 = dimanche, 6 = samedi) à minuit ou à l'heure indiquée
+`->twiceWeekly(); / ->twiceWeekly(2, 5, '14:00');`  | Exécute la tâche deux fois par semaine (par défaut le lundi et le jeudi à minuit, ou aux jours et à l'heure indiqués)
 `->daysOfMonth([1, 15]);`  |  Exécute la tâche uniquement aux dates spécifiées (le 1er et le 15 de chaque mois)
+`->betweenDaysOfMonth(10, 20);`  |  Exécute la tâche entre le 10 et le 20 de chaque mois
 `->weekdays(); / ->weekdays('8:00');`  |  Exécute la tâche du lundi au vendredi à minuit ou à 8:00
 `->weekends(); / ->weekends('13:25');`  |  Exécute la tâche les samedi et dimanche à minuit ou  à 13:25
 `->monthly(); / ->monthly('4:20');`  |  Exécute la tâche le premier jour de chaque mois à 00:00 ou à 04:20
+`->twiceMonthly(1, 16, '13:00');`  |  Exécute la tâche deux fois par mois (par défaut le 1er et le 16 à minuit, ou aux jours et à l'heure indiqués)
 `->everyMonth(); / ->everyMonth(9);`  | Exécute la tâche chaque mois ou tous les neuf mois
+`->everyTwoMonths();`  | Exécute la tâche tous les deux mois
+`->everyThreeMonths();`  | Exécute la tâche tous les trois mois
+`->everyFourMonths();`  | Exécute la tâche tous les quatre mois
+`->everySixMonths();`  | Exécute la tâche tous les six mois
+`->betweenMonths(1, 6);`  | Exécute la tâche sur une plage de mois spécifique (de janvier à juin)
+`->months(6); / ->months([1, 7]);`  | Exécute la tâche à un ou plusieurs mois spécifiques (1 = janvier, 12 = décembre)
 `->monthlyOn(4, '15:00');`  |  Exécuter la tâche tous les mois, le 4 à 15:00
 `->lastDayOfMonth(); / ->lastDayOfMonth('15:00');` | Exécute la tâche le dernier jour du mois à minuit ou à 15:00
+`->bimonthly(); / ->bimonthly('06:30');` | Exécute la tâche tous les deux mois, le 1er du mois à minuit ou à 06:30
+`->bimonthlyOn(15, '18:45');` | Exécute la tâche tous les deux mois, le 15 à 18:45
 `->quarterly(); / ->quarterly('10:02')` |  Exécute la tâche le premier jour de chaque trimestre à 00:00 ou à 10:02
 `->quarterlyOn(4, '14:00');` |  Exécuter la tâche chaque trimestre, le 4 à 14:00
+`->twiceYearly(1, 7, '11:20');` |  Exécute la tâche deux fois par an, le 1er des mois spécifiés (par défaut janvier et juillet) à minuit ou à l'heure indiquée
+`->semiAnnually(); / ->semiAnnually('05:00');` |  Exécute la tâche deux fois par an (le 1er janvier et le 1er juillet à minuit ou à 05:00)
 `->yearly(); / ->yearly('19:32');`  |  Exécute la tâche le premier jour de chaque année à 00:00 ou à 19:32
+`->annually(); / ->annually('19:32');`  |  Alias de `yearly()` : exécute la tâche le premier jour de chaque année à 00:00 ou à 19:32
 `->yearlyOn(6, 2, '17:48');`  |  Exécute la tâche chaque année, le 2 juin à 17h48
 `->timezone('America/New_York');` | Défini le fuseau horaire de la tâche
 
@@ -192,7 +223,8 @@ Méthode  | Description
 `->thursdays();`  |  Limite l'exécution de la tâche aux jeudi
 `->fridays();`  |  Limite l'exécution de la tâche aux vendredi
 `->saturdays();`  |  Limite l'exécution de la tâche aux samedi
-`->days(array);`  |  Limite l'exécution de la tâche à des jours spécifiés (0 = dimanche, 6 = samedi)
+`->betweenDays(1, 5);`  |  Limite l'exécution de la tâche à une plage de jours de la semaine (0 = dimanche, 6 = samedi)
+`->days(array/int);`  |  Limite l'exécution de la tâche à un ou plusieurs jours spécifiés (0 = dimanche, 6 = samedi)
 `->between($startTime, $endTime);`  |  Limite l'exécution de la tâche entre un temps (H:m) de début et de fin
 `->unlessBetween($startTime, $endTime);`  |  Limite l'exécution de la tâche en dehors d'un temps (H:m) de début et de fin
 `->when(Closure);`  |  Limite l'exécution de la tâche lorsqu'une condition est vérifiée
