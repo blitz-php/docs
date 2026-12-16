@@ -591,6 +591,27 @@ Supprime tous les fichiers JSON générés par la barre de débogage dans `stora
 php klinge debugbar:clear
 ```
 
+<a name="sessions-clear"></a>
+### `sessions:clear`
+
+Supprime les fichiers ou entrées de sessions expirées (ou toutes les sessions avec `--all`).
+
+<div class="overflow-auto">
+
+Option | Description
+------ | -----------
+`-a, --all` | Supprime toutes les sessions, y compris les sessions encore actives
+`-d, --days` | Supprime les sessions inactives depuis plus de N jours (remplace `session.expiration`)
+`-f, --force` | Force la suppression sans confirmation (avec `--all`)
+
+</div>
+
+```bash
+php klinge sessions:clear
+php klinge sessions:clear --days=7
+php klinge sessions:clear --all --force
+```
+
 <a name="traduction"></a>
 ## Traduction (`Translation`)
 

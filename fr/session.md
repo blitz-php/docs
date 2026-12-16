@@ -689,3 +689,45 @@ class Listener implements EventListenerInterface
 ```
 
 Une fois votre gestionnaire de session enregistré, vous pouvez utiliser définir le paramètre `handler` à `mongo` dans votre fichier de configuration `app/Config/session.php`.
+
+---
+
+<a name="nettoyage-et-expiration-des-sessions"></a>
+## Nettoyage et expiration des sessions
+
+Les pilotes en mémoire comme **Redis** et **Memcached** s'appuient sur une expiration native par TTL côté serveur. À l'inverse, les pilotes **File** (`storage/framework/session`) et **Database** nécessitent un passage régulier du ramasse-miettes (*garbage collector*) pour purger les anciennes sessions expirées.
+
+### Nettoyage automatique via `lottery`
+
+Par défaut, BlitzPHP n'attend pas le `session.gc_probability` du fichier `php.ini` (souvent désactivé à `0` sur Debian/Ubuntu/Docker) et n'exécute pas le nettoyage de façon synchrone au milieu de la requête. La clé `'lottery'` dans `app/Config/session.php` contrôle la probabilité qu'un nettoyage soit planifié en arrière-plan **après l'envoi de la réponse HTTP** via [`defer()`](/docs/{version}/fonctions#fn-defer) :
+
+```php
+// app/Config/session.php
+return [
+    'expiration' => 7200,      // Durée d'inactivité maximale (en secondes)
+    'lottery'    => [2, 100],  // 2 chances sur 100 par requête (défaut)
+];
+```
+
+En complément, le pilote `File` utilise une **écriture paresseuse** : aucune session vide (0 octet) n'est créée sur disque tant qu'aucune donnée n'est écrite en session, ce qui évite l'accumulation de fichiers inutiles causée par les robots ou visiteurs anonymes.
+
+### Commande manuelle et tâche planifiée (`sessions:clear`)
+
+Si vous préférez désactiver la loterie automatique (`'lottery' => [0, 100]`) ou purger manuellement les anciennes sessions, utilisez la commande Klinge :
+
+```bash
+# Supprime uniquement les sessions expirées (selon session.expiration)
+php klinge sessions:clear
+
+# Supprime les sessions inactives depuis plus de 7 jours
+php klinge sessions:clear --days=7
+
+# Supprime toutes les sessions (actives incluses) sans confirmation
+php klinge sessions:clear --all --force
+```
+
+Vous pouvez aussi l'exécuter automatiquement chaque nuit via le [planificateur de tâches](/docs/{version}/planification-des-taches) :
+
+```php
+$schedule->command('sessions:clear --days=1')->daily();
+```
