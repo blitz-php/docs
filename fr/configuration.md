@@ -188,6 +188,17 @@ Pour définir des valeurs de configuration au moment de l'exécution, passez un 
 config(['app.timezone' => 'America/Chicago']);
 ```
 
+<a name="publication-partielle-de-configuration"></a>
+### Publication partielle de configuration
+
+Par défaut, `php klinge config:publish <nom>` copie l'intégralité du fichier de configuration dans `app/Config/`. Si vous ne souhaitez personnaliser qu'une ou quelques clés de premier niveau sans alourdir votre dossier `app/Config/`, utilisez l'option `--config` (ou `-c`) en séparant les clés souhaitées par une virgule :
+
+```bash
+php klinge config:publish log --config=handlers,context
+```
+
+Le fichier généré dans `app/Config/log.php` ne contiendra alors que les clés `handlers` et `context` (avec leurs commentaires et imports associés). Pour toute autre clé non présente dans le fichier publié (par exemple `config('log.date_format')`), BlitzPHP bascule automatiquement sur les valeurs internes du framework ou du package d'origine — y compris pour les configurations sans schéma de validation.
+
 <a name="mode-debug"></a>
 ## Mode Debug
 

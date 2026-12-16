@@ -303,16 +303,21 @@ Argument / Option | Description
 ----------------- | -----------
 `name` *(arg)* | Nom du fichier de configuration (ou plusieurs noms séparés par des virgules)
 `--all` *(opt)* | Publie tous les fichiers de configuration disponibles
-`--skip-on-missing` *(opt)* | Ignore les noms non reconnus sans interrompre l'exécution
+`-c, --config` *(opt)* | Clés de premier niveau à extraire, séparées par des virgules (utilisable sur un seul fichier à la fois)
+`--skip-on-missing` *(opt)* | Ignore les fichiers ou clés non reconnus sans interrompre l'exécution
 `--force` *(opt)* | Écrase les fichiers déjà présents dans `app/Config/`
 
 </div>
 
 ```bash
 php klinge config:publish database
+php klinge config:publish log --config=handlers,valid_handlers
 php klinge config:publish app,cache --force
 php klinge config:publish --all
 ```
+
+> **Note**  
+> Lorsqu'un fichier est publié partiellement avec `--config`, toutes les clés de premier niveau omises restent accessibles au runtime : BlitzPHP bascule automatiquement vers les valeurs internes du framework ou du package concerné.
 
 <a name="cache"></a>
 ## Cache (`Cache`)
