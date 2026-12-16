@@ -48,10 +48,14 @@ Cette migration crée les trois tables suivantes :
 <a name="configuration"></a>
 ## Configuration
 
-La configuration de la file d'attente se trouve dans `app/Config/queue.php` (et est lue via `config('queue.*')`). Vous pouvez publier le fichier de configuration par défaut avec Klinge :
+La configuration de la file d'attente se trouve dans `app/Config/queue.php` (et est lue via `config('queue.*')`). Vous pouvez publier le fichier de configuration par défaut (ou uniquement certaines clés) avec Klinge :
 
 ```bash
-php klinge queue:publish
+# Publier toute la configuration queue.php
+php klinge config:publish queue
+
+# Ou publier uniquement les clés souhaitées (repli automatique sur les défauts du package)
+php klinge config:publish queue --config=default,failed
 ```
 
 Voici la structure complète du fichier `app/Config/queue.php` :
@@ -402,7 +406,7 @@ Les options de la commande `BlitzPHP\Queue\Commands\Work` sont encapsulées dans
 | `--memory` | Limite mémoire en mégaoctets avant arrêt propre du worker (code de sortie `12`). | `128` |
 | `--max-jobs` | Nombre maximal de jobs à traiter avant arrêt. | `0` *(illimité)* |
 | `--max-time` | Durée de vie maximale du worker en secondes avant arrêt. | `0` *(illimité)* |
-| `--force` | Poursuit l'exécution même si `app.maintenance.enable` vaut `true`. | `false` |
+| `--force` | Poursuit l'exécution même si l'application est en mode maintenance (`php klinge down`). | `false` |
 | `--json` | Formate la sortie console du worker en JSON structuré. | `false` |
 
 </div>
@@ -440,7 +444,31 @@ if ($queue->isPaused('database', 'emails')) {
 }
 ```
 
-Le worker surveille également la clé de cache `blitzphp-queue-restart` (sauf si `$queue->withoutInterruptionPolling()` est appelé) pour redémarrer proprement lorsque l'horodatage change, ce qui est indispensable lors d'un déploiement afin que les workers rechargent le nouveau code PHP.
+Le worker surveille également les clés de cache `blitzphp-queue-restart` et `blitzphp-queue-stop` (sauf si `$queue->withoutInterruptionPolling()` est appelé) pour redémarrer ou s'arrêter proprement après le job en cours.
+
+<a name="commandes-controle-workers"></a>
+### Commandes de contrôle des workers et des files
+
+```bash
+# Redémarrer proprement tous les workers après leur job en cours (idéal après un déploiement)
+php klinge queue:restart
+
+# Arrêter proprement tous les workers en cours d'exécution
+php klinge queue:stop
+
+# Arrêter uniquement un worker nommé (lancé avec --name=emails)
+php klinge queue:stop --name=emails
+
+# Mettre en pause le prélèvement d'une file (indéfiniment ou pendant N secondes)
+php klinge queue:pause database --queue=emails
+php klinge queue:pause database --queue=emails --duration=600
+
+# Reprendre le traitement d'une file mise en pause
+php klinge queue:resume database --queue=emails
+
+# Supprimer tous les jobs en attente d'une file (demande confirmation sauf avec --force)
+php klinge queue:clear database --queue=emails --force
+```
 
 <a name="gestion-des-echecs"></a>
 ## Gestion des jobs échoués
@@ -487,6 +515,35 @@ $deleted = $failer->prune(now()->subDays(7));
 
 // Vider les échecs datant de plus de 24 heures (ou tout vider si null)
 $failer->flush(24);
+```
+
+<a name="commandes-jobs-echoues"></a>
+### Commandes de gestion des jobs échoués
+
+Vous pouvez consulter, relancer ou nettoyer les jobs échoués depuis la ligne de commande avec Klinge :
+
+```bash
+# Lister tous les jobs échoués (avec filtres optionnels et export JSON)
+php klinge queue:failed
+php klinge queue:failed --connection=database --queue=emails
+php klinge queue:failed --json
+
+# Relancer un ou plusieurs jobs échoués (ID, UUID, liste CSV, plage, file ou tout relancer)
+php klinge queue:retry 5
+php klinge queue:retry 5,6,7
+php klinge queue:retry --range=1-10
+php klinge queue:retry --queue=emails
+php klinge queue:retry all
+
+# Supprimer un job échoué spécifique par son ID ou UUID
+php klinge queue:forget 5
+
+# Supprimer tous les jobs échoués (ou uniquement ceux de plus de N heures)
+php klinge queue:flush --force
+php klinge queue:flush --hours=48 --force
+
+# Purger les jobs échoués expirés (par défaut 24 heures)
+php klinge queue:prune-failed --hours=24
 ```
 
 <a name="evenements-de-file-d-attente"></a>
@@ -594,4 +651,4 @@ sudo supervisorctl update
 sudo supervisorctl start blitzphp-worker:*
 ```
 
-Lors d'un déploiement, vous pouvez signaler aux workers de redémarrer proprement en mettant à jour la clé de cache de redémarrage (`blitzphp-queue-restart`) ou en exécutant `sudo supervisorctl restart blitzphp-worker:*`.
+Lors d'un déploiement, vous pouvez signaler aux workers de redémarrer proprement avec `php klinge queue:restart` (ou de s'arrêter avec `php klinge queue:stop`), ou encore utiliser `sudo supervisorctl restart blitzphp-worker:*`.
