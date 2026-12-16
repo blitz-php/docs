@@ -254,6 +254,33 @@ php klinge route:list -v --except-vendor
 <a name="configuration"></a>
 ## Configuration (`Configuration`)
 
+<a name="config-cache"></a>
+### `config:cache`
+
+Compile, valide et regroupe toutes les configurations de l'application, du framework et des packages dans un unique fichier optimisé `storage/framework/cache/config.php` afin d'accélérer le démarrage de l'application.
+
+<div class="overflow-auto">
+
+Option | Description
+------ | -----------
+`--strict` | Interrompt la commande avec une erreur si un groupe contient une valeur non sérialisable (ex: `Closure`)
+
+</div>
+
+```bash
+php klinge config:cache
+php klinge config:cache --strict
+```
+
+<a name="config-clear"></a>
+### `config:clear`
+
+Supprime le fichier de cache compilé de la configuration (`storage/framework/cache/config.php`).
+
+```bash
+php klinge config:clear
+```
+
 <a name="config-check"></a>
 ### `config:check`
 

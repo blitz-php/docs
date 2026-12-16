@@ -208,3 +208,29 @@ Pour le développement local, vous devez définir la variable d'environnement `a
 
 > **Note**  
 > Vous pouvez également la définie à `auto`. Dans ce cas, BlitzPHP la modifiera automatiquement en `true` ou `false` lors de l'exécution en fonction de l'environnement dans lequel votre application est lancée.
+
+---
+
+<a name="mise-en-cache-de-la-configuration"></a>
+## Mise en cache de la configuration
+
+Pour optimiser les performances de votre application en production, vous pouvez compiler et regrouper tous vos fichiers de configuration (application, framework, schémas de validation et packages) en un seul fichier PHP mis en cache via la commande Klinge `config:cache` :
+
+```bash
+php klinge config:cache
+```
+
+Cette commande génère le fichier `storage/framework/cache/config.php`, qui est ensuite chargé en une seule opération par OPcache sans avoir à redécouvrir les packages ni réexécuter la validation des schémas à chaque requête.
+
+Pour supprimer le cache de configuration (indispensable en développement local après modification d'un fichier dans `app/Config/` ou `.env`), exécutez :
+
+```bash
+php klinge config:clear
+```
+
+> **Attention**  
+> Une fois le cache de configuration généré, les fichiers `.env` et `app/Config/*.php` ne sont plus relus au runtime : tout appel à `env()` en dehors des fichiers de configuration retournera `null` (ou sa valeur par défaut). Utilisez toujours `config()` dans votre code applicatif, et exécutez `php klinge config:cache` lors de vos déploiements.
+
+### Groupes contenant des closures
+
+Le cache s'appuyant sur `var_export()`, les groupes contenant des closures (par exemple `app/Config/middlewares.php` via sa clé `'build'`) sont automatiquement exclus du fichier compilé (avec un avertissement dans la console) et chargés normalement à la volée lorsque l'application en a besoin. Passez `--strict` si vous souhaitez au contraire faire échouer la commande lorsqu'une closure est détectée.
