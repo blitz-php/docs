@@ -678,3 +678,72 @@ describe('API protégée par Vollmacht', function () {
 
 > **Note**  
 > `Vollmacht` ne fournit pas de méthode `actingAsClient()` pour les routes machine-à-machine protégées par `EnsureClientIsResourceOwner`. Pour tester ce flux, demandez un vrai jeton `client_credentials` sur `POST /oauth/token` dans un test d'intégration, ou utilisez `Double::instance()` / `allow()` sur `League\OAuth2\Server\ResourceServer`.
+
+<a name="mockery-fakes-et-temps-blitz-spec"></a>
+## Mockery, Fakes et voyage dans le temps (`blitz-php/spec`)
+
+En plus des doublures natives de Kahlan, **`blitz-php/spec`** embarque **Mockery** (`mock()`, `spy()`, `MockeryBridge::swap()`, nettoyage automatique via `Mockery::close()` en `afterEach`), des **Fakes** légers (`fakeMail()`, `fakeEvents()`, `fakeCache()`) et un contrôle complet de l'horloge (`freezeTime()`, `travel()`, `travelBack()`).
+
+### Mockery (`mock()`, `spy()` et `MockeryBridge::swap()`)
+
+```php
+<?php
+
+use App\Contracts\PaymentGatewayInterface;
+use BlitzPHP\Spec\Mocking\MockeryBridge;
+
+describe('Paiement avec Mockery', function (): void {
+    it('vérifie les appels et remplace un service du conteneur', function (): void {
+        $gateway = mock(PaymentGatewayInterface::class);
+        $gateway->shouldReceive('charge')->once()->with(1500)->andReturn(true);
+
+        MockeryBridge::swap(PaymentGatewayInterface::class, $gateway);
+
+        expect($gateway->charge(1500))->toBe(true);
+        // Mockery::close() est exécuté automatiquement après chaque it()
+    });
+});
+```
+
+### Fakes (`fakeMail()`, `fakeEvents()`, `fakeCache()`)
+
+```php
+<?php
+
+describe('Fakes intégrés', function (): void {
+    it('espionne les événements et le cache sans effet de bord', function (): void {
+        $events = fakeEvents();
+        service('event')->emit('order.paid', null, ['id' => 42]);
+
+        $events
+            ->assertDispatched('order.paid')
+            ->assertDispatchedTimes('order.paid', 1)
+            ->assertNotDispatched('order.cancelled');
+
+        $cache = fakeCache();
+        $cache->set('invoice_42', true);
+        $cache->assertHasValue('invoice_42', true);
+    });
+});
+```
+
+### Contrôle du temps (`freezeTime()`, `travel()`, `travelBack()`)
+
+`freezeTime()` et `travel()` synchronisent automatiquement `BlitzPHP\Utilities\DateTime\Date::setTestNow()` (lorsqu'il est disponible) et restaurent l'horloge automatiquement après chaque test :
+
+```php
+<?php
+
+use BlitzPHP\Spec\Time\TimeTraveler;
+
+describe('Gestion du temps', function (): void {
+    it('avance et gèle le temps librement', function (): void {
+        freezeTime('2026-01-01 09:00:00');
+        travel(5)->days();
+
+        expect(TimeTraveler::now()->format('Y-m-d'))->toBe('2026-01-06');
+
+        travelBack();
+    });
+});
+```

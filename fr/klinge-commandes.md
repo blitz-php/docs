@@ -251,6 +251,34 @@ php klinge route:list --method=POST --show-stats
 php klinge route:list -v --except-vendor
 ```
 
+<a name="test"></a>
+### `test`
+
+Exécute la suite de tests de l'application via le package officiel `blitz-php/spec`.
+
+<div class="overflow-auto">
+
+Argument / Option | Description | Défaut
+----------------- | ----------- | ------
+`path` *(arg)* | Chemin optionnel d'un fichier ou dossier de specs à exécuter | —
+`--filter` *(opt)* | Filtre les spécifications par motif (`--grep`) | —
+`--testsuite` *(opt)* | Exécute un sous-dossier de suite (`Unit`, `Feature`, `Console`, `Browser`) | —
+`--coverage` *(opt)* | Active le rapport de couverture de code (niveau `1` à `4`, avec `XDEBUG_MODE=coverage`) | —
+`--clover` *(opt)* | Exporte le rapport Clover XML vers un fichier | —
+`--stop-on-failure` *(opt)* | Arrête l'exécution dès le premier échec (`--ff=1`) | `false`
+`--reporter` *(opt)* | Format de sortie (`dot`, `verbose`, `tree`, `bar`, `tap`) | `dot`
+`--no-colors` *(opt)* | Désactive les couleurs ANSI | `false`
+`--no-header` *(opt)* | Masque la bannière d'en-tête | `false`
+
+</div>
+
+```bash
+php klinge test
+php klinge test --testsuite=Feature --stop-on-failure
+php klinge test spec/Unit/OrderService.spec.php --filter="calcule" --reporter=verbose
+php klinge test --coverage=3 --clover=clover.xml
+```
+
 <a name="configuration"></a>
 ## Configuration (`Configuration`)
 
@@ -559,6 +587,34 @@ Argument / Option | Description | Défaut
 
 ```bash
 php klinge make:scaffold Article --restful=controller --return=entity
+```
+
+<a name="make-test"></a>
+### `make:test`
+
+Génère un nouveau fichier de spécification `.spec.php` compatible `blitz-php/spec` dans `spec/`.
+
+<div class="overflow-auto">
+
+Argument / Option | Description | Défaut
+----------------- | ----------- | ------
+`name` *(arg)* | Nom du test (ex. `UserController`, `Auth/Login`) | —
+`--unit` *(opt)* | Génère un test unitaire dans `spec/Unit/` (sinon `spec/Feature/`) | `false`
+`--http` *(opt)* | Inclut un squelette de test HTTP avec `http()->get(...)` | `false`
+`--database` *(opt)* | Inclut un squelette isolé par transaction (`database()->useTransactions()`) | `false`
+`--console` *(opt)* | Génère un test de commande Klinge dans `spec/Console/` | `false`
+`--browser` *(opt)* | Génère un test navigateur réel dans `spec/Browser/` | `false`
+`--with-each` *(opt)* | Ajoute un exemple de data provider `withEach()` | `false`
+`--force` *(opt)* | Force l'écrasement si le fichier existe déjà | `false`
+
+</div>
+
+```bash
+php klinge make:test UserController
+php klinge make:test Auth/TokenService --unit --with-each
+php klinge make:test OrderRepository --database
+php klinge make:test SyncCommand --console
+php klinge make:test Checkout --browser
 ```
 
 <a name="nettoyage"></a>

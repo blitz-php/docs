@@ -7,8 +7,9 @@ title: Base de données
 
 Tester les interactions avec la base de données est essentiel pour garantir la fiabilité de vos requêtes SQL, de vos [migrations](/docs/{version}/migrations), de vos [repositories](/docs/{version}/repositories) et de vos entités [Wolke ORM](/docs/{version}/wolke).
 
-Avec BlitzPHP et **Kahlan**, vous disposez de plusieurs stratégies complémentaires selon le niveau d'isolation souhaité :
+Avec BlitzPHP et **`blitz-php/spec`**, vous disposez de plusieurs stratégies complémentaires selon le niveau d'isolation souhaité :
 
+- **Assistant `database()` (`BlitzPHP\Spec\Database\DatabaseTester`)** : compatibilité `PDO` et `BlitzPHP\Database`, transactions auto-rollback (`useTransactions()`), exécution de migrations/seeders et assertions fluides (`assertDatabaseHas()`, `assertDatabaseMissing()`, `assertDatabaseCount()`, `assertDatabaseEmpty()`, `assertSoftDeleted()`, `assertNotSoftDeleted()`).
 - **Base SQLite en mémoire (`:memory:`) ou base de test dédiée** : idéale pour exécuter de véritables requêtes SQL, valider vos schémas de migration et tester vos relations Wolke à haute vitesse.
 - **Isolation par transactions** (`beginTransaction()` / `rollback()`) : permet de restaurer l'état initial de la base après chaque `it()` sans avoir à recréer les tables.
 - **`BlitzPHP\Database\Spec\Mock\MockConnection`** : simule une connexion SQL sans serveur ni base réelle pour les tests unitaires purs.
@@ -654,3 +655,40 @@ describe('Database / Utils', function () {
     });
 });
 ```
+
+<a name="assistant-databasetester"></a>
+## Utiliser l'assistant `database()` de `blitz-php/spec`
+
+Le helper global `database($connection = null)` (acceptant une connexion `PDO`, une `BaseConnection` / `DatabaseManager` BlitzPHP ou le nom d'un groupe configuré) simplifie l'isolation transactionnelle et les assertions SQL :
+
+```php
+<?php
+
+describe('Base de données / Utilisateurs', function (): void {
+    beforeEach(function (): void {
+        // Démarre une transaction et enregistre un rollback automatique en afterEach()
+        $this->db = database('testing')->useTransactions();
+    });
+
+    it('vérifie la persistance et la suppression logique', function (): void {
+        $this->db->connection()->table('users')->insert([
+            'name'  => 'Alice',
+            'email' => 'alice@example.com',
+        ]);
+
+        $this->db
+            ->assertDatabaseCount('users', 1)
+            ->assertDatabaseHas('users', ['email' => 'alice@example.com'])
+            ->assertNotSoftDeleted('users', ['email' => 'alice@example.com'])
+            ->assertDatabaseMissing('users', ['email' => 'inconnu@example.com']);
+    });
+
+    it('repart d\'une table vide au test suivant', function (): void {
+        $this->db->assertDatabaseEmpty('users');
+    });
+});
+```
+
+Méthodes principales exposées par `DatabaseTester` :
+- **Cycle de vie** : `beginTransaction()`, `rollback()`, `useTransactions()`, `migrate(string $group = 'testing', ?array $namespaces = null)`, `refreshDatabase(string $group = 'testing', ?array $namespaces = null)`, `seed(string|object $seeder)`.
+- **Assertions** : `assertDatabaseHas($table, $criteria)`, `assertDatabaseMissing($table, $criteria)`, `assertDatabaseCount($table, $expected, $criteria = [])`, `assertDatabaseEmpty($table)`, `assertSoftDeleted($table, $criteria, $col = 'deleted_at')`, `assertNotSoftDeleted($table, $criteria, $col = 'deleted_at')`.

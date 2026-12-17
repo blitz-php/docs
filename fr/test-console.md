@@ -5,8 +5,9 @@ title: Test Console
 <a name="introduction"></a>
 ## Introduction
 
-Les commandes en ligne de commande [Klinge](/docs/{version}/klinge) héritent de `BlitzPHP\Cli\Console\Command` et sont orchestrées par `BlitzPHP\Cli\Console\Console`. Pour les tester de manière fiable avec Kahlan, BlitzPHP met à disposition :
+Les commandes en ligne de commande [Klinge](/docs/{version}/klinge) héritent de `BlitzPHP\Cli\Console\Command` et sont orchestrées par `BlitzPHP\Cli\Console\Console`. Pour les tester simplement avec **`blitz-php/spec`**, BlitzPHP met à disposition :
 
+- Le helper fluide **`cli()`** (`BlitzPHP\Spec\Console\ConsoleTester`) et **`CommandResult`** (`assertSuccessful()`, `assertFailed()`, `assertExitCode()`, `assertOutputContains()`, `assertOutputMatches()`, matcher `toHaveExitCode()`).
 - L'utilitaire **`BlitzPHP\Spec\CliOutputHelper`**, qui intercepte directement les flux `\STDOUT` et `\STDERR` ainsi que le tampon de sortie PHP.
 - La fonction globale **`command(string $command)`**, qui exécute une commande Klinge complète à partir d'une chaîne brute et retourne sa sortie.
 - Les méthodes du service **`BlitzPHP\Cli\Console\Console`** (`call()`, `callSilent()`, `callRaw()`, `callRawSilent()`) pour passer des arguments/options structurés et récupérer le code de sortie retourné par la commande.
@@ -305,5 +306,35 @@ afterEach(function (): void {
     if (is_file($generated)) {
         @unlink($generated);
     }
+});
+```
+
+<a name="tester-avec-helper-cli"></a>
+## Tester de façon fluide avec `cli()` (`blitz-php/spec`)
+
+`cli()` encapsule la capture de sortie et retourne un objet `CommandResult` doté d'assertions fluides :
+
+```php
+<?php
+
+describe('CLI / Commandes Klinge avec cli()', function (): void {
+    it('vérifie la sortie et le code de retour avec call()', function (): void {
+        $result = cli()->call('about --no-header');
+
+        $result
+            ->assertSuccessful()
+            ->assertOutputContains('BlitzPHP')
+            ->assertOutputDoesNotContain('Fatal');
+
+        expect($result)->toHaveExitCode(EXIT_SUCCESS);
+    });
+
+    it('passe des arguments et options structurés avec run()', function (): void {
+        cli()
+            ->run('users:sync', ['source' => '/chemin/inexistant.csv'])
+            ->assertFailed()
+            ->assertExitCode(EXIT_UNKNOWN_FILE)
+            ->assertOutputContains('introuvable');
+    });
 });
 ```

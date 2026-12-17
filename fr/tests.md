@@ -5,38 +5,49 @@ title: Tests unitaire
 <a name="introduction"></a>
 ## Introduction
 
-Contrairement aux frameworks PHP qui reposent sur PHPUnit, BlitzPHP s'appuie sur **Kahlan** (`kahlan/kahlan`) pour l'écriture et l'exécution des tests unitaires et fonctionnels. Kahlan est un framework de test orienté **BDD** (*Behavior-Driven Development*) qui offre :
+Contrairement aux frameworks PHP qui reposent sur PHPUnit, BlitzPHP s'appuie sur son package officiel **`blitz-php/spec`**, propulsé par **Kahlan** (`^6.1`) et **Mockery** (`^1.6`), pour l'écriture et l'exécution des tests unitaires et fonctionnels. Il offre :
 
-- Une syntaxe expressive et lisible (`describe`, `context`, `it`, `expect`).
-- Des fonctionnalités intégrées de *stubbing*, *mocking* et *monkey patching* sans nécessiter de configuration lourde.
-- Des filtres et un calcul natif de couverture de code compatible Xdebug et PHPDBG.
-
-En complément de Kahlan, BlitzPHP fournit dans l'espace de noms `BlitzPHP\Spec` un ensemble d'utilitaires et de mocks prêts à l'emploi pour tester facilement vos contrôleurs, vos requêtes HTTP, le cache, l'envoi d'e-mails, les propriétés privées et les commandes [Klinge](/docs/{version}/klinge).
+- Une syntaxe BDD expressive et légère (`describe`, `context`, `it`, `expect`, `withEach`).
+- Une API fluide façon Laravel pour les tests fonctionnels : **HTTP** (`http()`, `actingAs()`), **Base de données** (`database()`), **Console / Klinge** (`cli()`) et **Navigateur réel** (`browse()`).
+- L'intégration native de **Mockery** (`mock()`, `spy()`, nettoyage automatique après chaque test) et des **Fakes** (`fakeMail()`, `fakeEvents()`, `fakeCache()`), ainsi que le contrôle du temps (`freezeTime()`, `travel()`, `travelBack()`).
+- Des utilitaires prêts à l'emploi dans `BlitzPHP\Spec` (`MockCache`, `MockMailAdapter`, `MockRequest`, `ReflectionHelper`, `CliOutputHelper`, `NativeHeadersStack`).
 
 <a name="installation-et-configuration"></a>
 ## Installation et configuration
 
-Kahlan est déclaré dans les dépendances de développement (`require-dev`) via `kahlan/kahlan`. Les scripts Composer suivants sont configurés dans `composer.json` :
+Pour installer le package officiel de tests dans une application ou un package BlitzPHP :
 
 ```bash
-# Exécuter toute la suite de tests
+composer require --dev blitz-php/spec
+```
+
+Les scripts Composer suivants et les commandes [Klinge](/docs/{version}/klinge-commandes) permettent d'exécuter et de générer vos tests :
+
+```bash
+# Exécuter toute la suite de tests via Klinge ou Composer
+php klinge test
 composer test
 
 # Exécuter les tests avec le rapport de couverture détaillé
+php klinge test --coverage=3
 composer test:cov
+
+# Générer un nouveau fichier de test
+php klinge make:test UserController
+php klinge make:test OrderService --unit --with-each
 ```
 
-Vous pouvez également invoquer directement le binaire `vendor/bin/kahlan` pour filtrer vos tests ou personnaliser la sortie :
+Vous pouvez également invoquer directement le binaire `vendor/bin/spec` (qui charge automatiquement une configuration par défaut si aucun `spec-config.php` ou `kahlan-config.php` n'est présent) :
 
 ```bash
 # Exécuter un fichier de spécification précis
-vendor/bin/kahlan --spec=spec/Services/OrderService.spec.php
+vendor/bin/spec --spec=spec/Feature/UserController.spec.php
 
 # Filtrer par motif dans les descriptions
-vendor/bin/kahlan --grep="DatabaseManager"
+vendor/bin/spec --grep="DatabaseManager"
 
 # Afficher tous les détails et désactiver les couleurs (utile en CI)
-vendor/bin/kahlan --reporter=verbose --no-colors
+vendor/bin/spec --reporter=verbose --no-colors
 ```
 
 <a name="structure-des-dossiers"></a>
@@ -164,6 +175,25 @@ describe('Database / Utils', function () {
         expect(Utils::castValue('123'))->toBe(123);
         expect(Utils::castValue('123.45'))->toBe(123.45);
         expect(Utils::castValue('true'))->toBe(true);
+    });
+});
+```
+
+<a name="data-providers-witheach"></a>
+### Data Providers (`withEach`)
+
+`blitz-php/spec` inclut `withEach()`, `fwithEach()` et `xwithEach()` pour paramétrer vos spécifications à partir d'un tableau, d'un itérateur, d'un générateur ou d'une closure (avec prise en charge des arguments nommés PHP 8+) :
+
+```php
+<?php
+
+describe('Validation de longueurs', function (): void {
+    withEach([
+        'chaîne vide'   => ['', 0],
+        'chaîne simple' => ['BlitzPHP', 8],
+        'chaîne UTF-8'  => ['éàù', 3],
+    ])->it('calcule la longueur de', function (string $value, int $expected): void {
+        expect(mb_strlen($value))->toBe($expected);
     });
 });
 ```
@@ -487,11 +517,12 @@ La mesure de couverture de code nécessite l'extension PHP **Xdebug** (avec `XDE
 # Via le script Composer (niveau de verbosité 3 + export Clover XML)
 composer test:cov
 
-# Ou directement avec Kahlan
-XDEBUG_MODE=coverage vendor/bin/kahlan --coverage=3 --reporter=verbose --clover=scrutinizer.xml
+# Ou directement avec blitz-php/spec / Klinge
+php klinge test --coverage=3 --reporter=verbose --clover=scrutinizer.xml
+XDEBUG_MODE=coverage vendor/bin/spec --coverage=3 --reporter=verbose --clover=scrutinizer.xml
 
 # Avec phpdbg
-phpdbg -qrr vendor/bin/kahlan --coverage=4
+phpdbg -qrr vendor/bin/spec --coverage=4
 ```
 
 Les niveaux de `--coverage` vont de `1` (résumé global par projet) à `4` (détail ligne par ligne des portions non couvertes).
