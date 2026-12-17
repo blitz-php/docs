@@ -252,9 +252,9 @@ php klinge route:list -v --except-vendor
 ```
 
 <a name="test"></a>
-### `test`
+### `test` *(fournie par `blitz-php/spec`)*
 
-Exécute la suite de tests de l'application via le package officiel `blitz-php/spec`.
+Exécute la suite de tests de l'application via le package officiel `blitz-php/spec` (`composer require --dev blitz-php/spec`). La commande apparaît automatiquement dès que le package est installé.
 
 <div class="overflow-auto">
 
@@ -262,7 +262,7 @@ Argument / Option | Description | Défaut
 ----------------- | ----------- | ------
 `path` *(arg)* | Chemin optionnel d'un fichier ou dossier de specs à exécuter | —
 `--filter` *(opt)* | Filtre les spécifications par motif (`--grep`) | —
-`--testsuite` *(opt)* | Exécute un sous-dossier de suite (`Unit`, `Feature`, `Console`, `Browser`) | —
+`--testsuite` *(opt)* | Exécute une suite déclarée dans `suites` de `app/Config/spec.php` (insensible à la casse ; repli sur `spec/<suite>`) | —
 `--coverage` *(opt)* | Active le rapport de couverture de code (niveau `1` à `4`, avec `XDEBUG_MODE=coverage`) | —
 `--clover` *(opt)* | Exporte le rapport Clover XML vers un fichier | —
 `--stop-on-failure` *(opt)* | Arrête l'exécution dès le premier échec (`--ff=1`) | `false`
@@ -590,9 +590,9 @@ php klinge make:scaffold Article --restful=controller --return=entity
 ```
 
 <a name="make-test"></a>
-### `make:test`
+### `make:test` *(fournie par `blitz-php/spec`)*
 
-Génère un nouveau fichier de spécification `.spec.php` compatible `blitz-php/spec` dans `spec/`.
+Génère un nouveau fichier de spécification `.spec.php` compatible `blitz-php/spec` dans `spec/` (disponible lorsque `blitz-php/spec` est installé).
 
 <div class="overflow-auto">
 

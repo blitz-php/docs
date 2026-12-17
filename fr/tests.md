@@ -21,7 +21,7 @@ Pour installer le package officiel de tests dans une application ou un package B
 composer require --dev blitz-php/spec
 ```
 
-Les scripts Composer suivants et les commandes [Klinge](/docs/{version}/klinge-commandes) permettent d'exécuter et de générer vos tests :
+Les scripts Composer suivants et les commandes [Klinge](/docs/{version}/klinge-commandes) (enregistrées automatiquement dès que `blitz-php/spec` est installé) permettent d'exécuter et de générer vos tests :
 
 ```bash
 # Exécuter toute la suite de tests via Klinge ou Composer
@@ -37,7 +37,7 @@ php klinge make:test UserController
 php klinge make:test OrderService --unit --with-each
 ```
 
-Vous pouvez également invoquer directement le binaire `vendor/bin/spec` (qui charge automatiquement une configuration par défaut si aucun `spec-config.php` ou `kahlan-config.php` n'est présent) :
+Vous pouvez également invoquer directement le binaire `vendor/bin/spec` :
 
 ```bash
 # Exécuter un fichier de spécification précis
@@ -67,59 +67,61 @@ spec/
 └── Utils.spec.php
 ```
 
-<a name="fichier-kahlan-config"></a>
-### Le fichier `kahlan-config.php`
+<a name="configuration-spec"></a>
+### Configuration (`app/Config/spec.php`)
 
-À la racine du projet, le fichier `kahlan-config.php` configure le comportement de Kahlan (mode *fail-fast*, chemins sources à analyser, couverture de code et chargement du bootstrap) :
+Plutôt que d'écrire une configuration Kahlan complète, vous pouvez publier le fichier de configuration dédié via Klinge :
+
+```bash
+php klinge config:publish spec
+```
+
+Cette commande génère `app/Config/spec.php`. Sans ce fichier, `blitz-php/spec` applique automatiquement les valeurs par défaut adaptées au projet.
+
+<div class="overflow-auto">
+
+Clé | Description | Défaut
+--- | ----------- | ------
+`paths` | Dossiers ou fichiers de spécifications analysés par défaut (`--spec`) | `['spec']`
+`src` | Dossiers de code source surveillés (interception JIT et couverture `--coverage`) | `['app']` (ou `['src']` pour un composant)
+`bootstrap` | Script chargé avant les tests (`null` pour désactiver) | `'spec/bootstrap.php'`
+`suites` | Suites nommées utilisables avec `php klinge test --testsuite=` | `['unit' => 'spec/Unit', 'feature' => 'spec/Feature']`
+`reporter` | Reporter par défaut (`dot`, `verbose`, `tree`, `bar`, `tap`) | `'dot'`
+`fail_fast` | Interrompt l'exécution dès le premier échec (`--ff=1`) | `true`
+`build` | Closure recevant `\Kahlan\Cli\Kahlan` pour des réglages avancés (filtres, reporters...) | `null`
+
+</div>
+
+Exemple d'`app/Config/spec.php` avec dossiers sources personnalisés et closure `build` :
 
 ```php
 <?php
 
+use Kahlan\Cli\Kahlan;
 use Kahlan\Filter\Filters;
-use Kahlan\Reporter\Coverage;
-use Kahlan\Reporter\Coverage\Driver\Phpdbg;
-use Kahlan\Reporter\Coverage\Driver\Xdebug;
-use Kahlan\Reporter\Coverage\Exporter\Clover;
 
-$commandLine = $this->commandLine();
-$commandLine->option('ff', 'default', 1);
-$commandLine->option('coverage-scrutinizer', 'default', 'scrutinizer.xml');
+return [
+    'src'       => ['app', 'domain'],
+    'fail_fast' => false,
+    'suites'    => [
+        'unit'    => 'spec/Unit',
+        'feature' => 'spec/Feature',
+        'ddd'     => 'domain/Tests',
+    ],
+    'build' => static function (Kahlan $kahlan): void {
+        Filters::apply($kahlan, 'namespaces', function ($next) use ($kahlan) {
+            $kahlan->autoloader()->addPsr4('Domain\\', __DIR__ . '/../../domain');
 
-// Chemins sources pour la couverture et le chargement PSR-4
-$namespaces = [
-    'App' => __DIR__ . '/app',
+            return $next();
+        });
+    },
 ];
-
-if (! $this->commandLine()->get('src')) {
-    $commandLine->set('src', array_values($namespaces));
-}
-
-Filters::apply($this, 'coverage', function ($next) use ($namespaces) {
-    if (! extension_loaded('xdebug') && PHP_SAPI !== 'phpdbg') {
-        return;
-    }
-
-    $reporters = $this->reporters();
-    $coverage  = new Coverage([
-        'verbosity' => $this->commandLine()->get('coverage'),
-        'driver'    => PHP_SAPI !== 'phpdbg' ? new Xdebug() : new Phpdbg(),
-        'path'      => array_values($namespaces),
-        'colors'    => ! $this->commandLine()->get('no-colors'),
-    ]);
-
-    $reporters->add('coverage', $coverage);
-});
-
-Filters::apply($this, 'namespaces', function ($next) use ($namespaces) {
-    foreach ($namespaces as $namespace => $path) {
-        $this->autoloader()->addPsr4($namespace . '\\', $path);
-    }
-
-    return $next();
-});
-
-require_once realpath(rtrim(getcwd(), '\\/ ')) . DIRECTORY_SEPARATOR . 'spec' . DIRECTORY_SEPARATOR . 'bootstrap.php';
 ```
+
+> **Ordre de priorité**  
+> `blitz-php/spec` résout la configuration dans cet ordre :  
+> `--config` explicite > `kahlan-config.php` > `spec-config.php` > `app/Config/spec.php` > défauts intégrés.  
+> Un `kahlan-config.php` à la racine reste donc prioritaire comme échappatoire (utile pour les composants sans dossier `app/`).
 
 <a name="fichier-bootstrap"></a>
 ### Le fichier `spec/bootstrap.php`
