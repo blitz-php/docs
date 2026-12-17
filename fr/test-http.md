@@ -7,10 +7,73 @@ title: Test HTTP
 
 Tester la couche HTTP d'une application BlitzPHP consiste à vérifier le comportement de vos routes, de vos middlewares PSR-15, de vos contrôleurs, de la validation des entrées, des sessions/cookies et des réponses retournées (HTML, JSON, XML, redirections ou téléchargements).
 
-En environnement de test (`Boot::test()`), BlitzPHP fournit des implémentations PSR-7 complètes (`BlitzPHP\Http\Request`, `BlitzPHP\Http\Response`, `BlitzPHP\Http\ServerRequestFactory`) ainsi que des utilitaires dédiés dans `BlitzPHP\Spec` (`MockRequest`, `NativeHeadersStack`, `is_cli()`) pour exécuter vos tests HTTP directement en mémoire, sans serveur web ni émission réelle d'en-têtes PHP.
+En environnement de test (`Boot::test()`), BlitzPHP et **`blitz-php/spec`** fournissent des implémentations PSR-7 complètes (`BlitzPHP\Http\Request`, `BlitzPHP\Http\Response`, `BlitzPHP\Http\ServerRequestFactory`), un client fluide **`http()`** / **`actingAs()`** façon Laravel avec assertions sur `TestResponse`, ainsi que des utilitaires dédiés (`MockRequest`, `NativeHeadersStack`, `is_cli()`) pour exécuter vos tests HTTP directement en mémoire, sans serveur web.
+
+<a name="client-http-fluide-blitzphp-spec"></a>
+## Tester vos routes et contrôleurs avec `http()` et `actingAs()`
+
+`blitz-php/spec` expose les helpers globaux `http()` et `actingAs()` pour simuler des requêtes HTTP complètes contre le `Dispatcher` de votre application (routage, middlewares, contrôleur et réponse) et enchaîner des assertions fluides sur `TestResponse` :
+
+```php
+<?php
+
+use App\Entities\User;
+
+describe('API / Articles', function (): void {
+    it('liste les articles publiés en JSON', function (): void {
+        http()
+            ->getJson('/api/articles', ['page' => 1])
+            ->assertOk()
+            ->assertHeaderContains('Content-Type', 'application/json')
+            ->assertJson(['status' => true])
+            ->assertJsonStructure(['status', 'data' => ['*' => ['id', 'title']]]);
+    });
+
+    it('permet à un utilisateur authentifié de créer un article', function (): void {
+        $user = new User(['id' => 1, 'email' => 'alice@example.com']);
+
+        actingAs($user)
+            ->postJson('/api/articles', ['title' => 'Nouveau', 'body' => 'Contenu'])
+            ->assertCreated()
+            ->assertJsonPath('data.title', 'Nouveau');
+    });
+
+    it('supporte aussi les matchers Kahlan dédiés', function (): void {
+        $response = http()->get('/ancien-chemin');
+
+        expect($response)->toHaveStatus(302);
+        expect($response)->toRedirectTo('/nouveau-chemin');
+    });
+});
+```
+
+### Méthodes principales de `HttpTestClient`
+
+<div class="overflow-auto">
+
+| Méthode | Description |
+|---------|-------------|
+| `get()`, `post()`, `put()`, `patch()`, `delete()`, `options()`, `head()` | Envoie une requête HTTP standard vers l'URI cible. |
+| `getJson()`, `postJson()`, `putJson()`, `patchJson()`, `deleteJson()` | Envoie une requête avec `Accept: application/json`, `Content-Type: application/json` et corps encodé JSON. |
+| `actingAs(object $user, ?string $guard = null)` | Authentifie l'utilisateur via `auth($guard)->login($user)` (ou en session / attribut `user`). |
+| `withoutMiddleware(array\|string\|null $mw = null)` | Marque les middlewares à contourner via l'attribut de requête `_without_middleware`. |
+| `withHeader()`, `withHeaders()`, `flushHeaders()` | Ajoute ou réinitialise les en-têtes HTTP par défaut. |
+| `withToken()`, `withBasicAuth()` | Ajoute l'en-tête `Authorization` (`Bearer` ou `Basic`). |
+| `withCookie()`, `withCookies()`, `withSession()`, `withQuery()` | Pré-remplit les cookies, la session ou les paramètres GET. |
+| `followingRedirects(int $max = 5)` | Suit automatiquement les redirections `3xx`. |
+
+</div>
+
+### Assertions disponibles sur `TestResponse`
+
+- **Statuts** : `assertStatus($code)`, `assertOk()`, `assertCreated()`, `assertAccepted()`, `assertNoContent()`, `assertRedirect(?$uri)`, `assertRedirectToRoute($name, $params)`, `assertBadRequest()`, `assertUnauthorized()`, `assertForbidden()`, `assertNotFound()`, `assertUnprocessable()`, `assertSuccessful()`, `assertClientError()`, `assertServerError()`.
+- **En-têtes, cookies & téléchargements** : `assertHeader($name, ?$val)`, `assertHeaderContains($name, $needle)`, `assertHeaderMissing($name)`, `assertCookie($name, ?$val)`, `assertCookieMissing($name)`, `assertDownload(?$filename)`.
+- **Contenu & JSON** : `assertSee()`, `assertDontSee()`, `assertSeeInOrder()`, `assertExactContent()`, `assertJson(?$subset)`, `assertExactJson()`, `assertJsonPath($path, $expected)`, `assertJsonStructure()`, `assertJsonCount()`, `assertJsonMissing()`.
+- **Session & debug** : `assertSessionHas($key, ?$val)`, `assertSessionMissing($key)`, `assertSessionHasErrors($keys)`, `assertSessionHasNoErrors()`, `dump()`, `dumpHeaders()`.
+- **Matchers Kahlan enregistrés** : `toHaveStatus($code)`, `toBeJson()`, `toHaveHeader($name, ?$val)`, `toRedirectTo(?$uri)`, `toContainJson($subset)`, `toHaveJsonPath($path, $expected)`.
 
 <a name="preparation-environnement-http"></a>
-## Préparer un test HTTP avec Kahlan
+## Préparer un test HTTP bas niveau avec Kahlan
 
 Lors de l'exécution sous Kahlan, `is_cli()` retourne `true` par défaut. Pour tester du code qui distingue les requêtes web de la ligne de commande, ainsi que pour éviter les erreurs liées à la pile d'en-têtes natifs PHP, réinitialisez `NativeHeadersStack` et basculez `is_cli()` dans vos hooks `beforeEach()` et `afterEach()` :
 

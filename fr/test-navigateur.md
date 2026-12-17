@@ -5,8 +5,47 @@ title: Test Navigateur
 <a name="introduction"></a>
 ## Introduction
 
-> **Note**  
-> BlitzPHP n'embarque pas encore de package de test navigateur natif dédié (équivalent à Laravel Dusk). Pour tester vos parcours utilisateurs complets dans un véritable navigateur (JavaScript, formulaires, redirections, sessions, composants Vue/React/Inertia), vous pouvez vous appuyer très simplement sur **Playwright** ou **Symfony Panther** face au serveur intégré lancé par `php klinge serve`.
+`blitz-php/spec` inclut une façade fluide **`browse()`** (`BlitzPHP\Spec\Browser\Browser` + `BrowserManager`) ainsi qu'un serveur PHP intégré automatique (`BuiltInServer`). Pour piloter un véritable navigateur Chrome/Chromium *headless* via CDP sans dépendances lourdes (aucun besoin de Selenium ni de `symfony/panther`), installez simplement le pilote léger suggéré :
+
+```bash
+composer require --dev chrome-php/chrome
+```
+
+Vous pouvez également utiliser **Playwright** en JavaScript si vous préférez une suite E2E Node.js.
+
+<a name="tester-en-php-avec-browse"></a>
+## Tester un navigateur réel avec `browse()` (`blitz-php/spec`)
+
+La fonction globale `browse(Closure $callback, array $options = [])` démarre optionnellement le serveur PHP intégré (`serve`), pilote Chrome/Chromium et garantit la fermeture du navigateur (avec capture d'écran automatique en cas d'échec si `screenshotOnFailure` est activé) :
+
+```php
+<?php
+
+use BlitzPHP\Spec\Browser\Browser;
+
+describe('E2E / Parcours utilisateur', function (): void {
+    it('connecte un utilisateur via le formulaire', function (): void {
+        browse(function (Browser $browser): void {
+            $browser
+                ->visit('/login')
+                ->assertTitleContains('Connexion')
+                ->type('input[name="email"]', 'alice@example.com')
+                ->type('input[name="password"]', 'Secret123!')
+                ->press('Se connecter')
+                ->waitForLocation('/dashboard')
+                ->assertPathIs('/dashboard')
+                ->assertSee('Bienvenue, Alice');
+        }, [
+            'serve'               => ['docroot' => WEBROOT],
+            'screenshotOnFailure' => STORAGE_PATH . 'logs/screenshots/login-fail.png',
+        ]);
+    });
+});
+```
+
+Méthodes et assertions principales de `Browser` :
+- **Navigation & interactions** : `visit()`, `click()`, `type()`, `append()`, `clear()`, `select()`, `check()`, `uncheck()`, `press()`, `waitFor()`, `waitForText()`, `waitForLocation()`, `pause()`, `resize()`, `screenshot()`, `script()`.
+- **Assertions** : `assertTitle()`, `assertTitleContains()`, `assertUrlIs()`, `assertPathIs()`, `assertPathBeginsWith()`, `assertSee()`, `assertDontSee()`, `assertSeeIn()`, `assertDontSeeIn()`, `assertPresent()`, `assertMissing()`, `assertVisible()`, `assertInputValue()`, `assertChecked()`, `assertNotChecked()`.
 
 Les tests de bout en bout (*End-to-End* / E2E) complètent vos [tests unitaires](/docs/{version}/tests) et [tests HTTP](/docs/{version}/test-http) en validant l'application telle qu'un utilisateur réel l'expérimente : rendu CSS/HTML, exécution JavaScript, navigation SPA, cookies de session et sécurité CSRF.
 
