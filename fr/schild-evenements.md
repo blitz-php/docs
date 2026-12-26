@@ -168,15 +168,14 @@ class AuthListener implements EventListenerInterface
 }
 ```
 
-Vous pouvez également enregistrer ponctuellement un écouteur via le service `event` ou la façade `BlitzPHP\Facades\Event` :
+Vous pouvez également enregistrer ponctuellement un écouteur via le helper `event()`, le service `event` ou la façade `BlitzPHP\Facades\Event` :
 
 ```php
 <?php
 
 use BlitzPHP\Contracts\Event\EventInterface;
-use BlitzPHP\Facades\Event;
 
-Event::on('schild:failedLogin', static function (EventInterface $event): void {
+event()->on('schild:failedLogin', static function (EventInterface $event): void {
     $params = $event->getParams();
     // Alerte ou audit personnalisé...
 });
