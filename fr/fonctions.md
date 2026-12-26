@@ -39,6 +39,7 @@ Lors du démarrage, `Boot::loadCommonFunctions()` charge d'abord les fichiers ap
 [env](#fn-env)
 [environment](#fn-environment)
 [esc](#fn-esc)
+[event](#fn-event)
 [force_https](#fn-force-https)
 [geo_ip](#fn-geo-ip)
 [get_type_name](#fn-get-type-name)
@@ -175,6 +176,25 @@ Instancie une classe de contrôleur (sous-classe de `BlitzPHP\Controllers\BaseCo
 
 ```php
 $homeController = controller(App\Controllers\HomeController::class);
+```
+
+<a name="fn-event"></a>
+#### `event(EventInterface|string|null $event = null, mixed $target = null, array|object|null $args = null): mixed`
+
+Accède au gestionnaire d'[événements](/docs/{version}/evenements) ou déclenche directement un événement.
+
+- Sans argument (`null`), retourne l'instance partagée `BlitzPHP\Event\EventManager`.
+- Avec un nom d'événement ou une instance `BlitzPHP\Contracts\Event\EventInterface`, déclenche l'événement via `emit()` et retourne son résultat.
+
+```php
+// Déclencher un événement par son nom
+event('user.create', $user, ['via' => 'api']);
+
+// Déclencher une instance Event
+event(new \App\Events\UserCreate($user, 'register-form'));
+
+// Accéder au gestionnaire EventManager
+event()->on('user.create', fn ($event) => logger()->info($event->getName()));
 ```
 
 <a name="fn-logger"></a>

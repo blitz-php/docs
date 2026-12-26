@@ -96,40 +96,51 @@ Une fois triés, tous les abonnés sont exécutés dans l'ordre. Si l'un des abo
 <a name="declencher-vos-propres-evenements"></a>
 ## Déclencher vos propres événements
 
-Le gestionnaire d'événements de BlitzPHP vous permet également de créer facilement des événements dans votre propre code. Pour utiliser cette fonctionnalité, il vous suffit d'appeler la méthode `emit()` du service `event` avec le nom de l'événement :
+Le gestionnaire d'événements de BlitzPHP vous permet également de créer facilement des événements dans votre propre code. Pour utiliser cette fonctionnalité, vous pouvez utiliser la fonction helper globale `event()` (recommandé), le service `event` ou la façade `BlitzPHP\Facades\Event` :
 
 ```php
+event('un_evenement');
+
+// utilisation du service
 service('event')->emit('un_evenement');
 
 // utilisation de la façade
 BlitzPHP\Facades\Event::emit('un_evenement');
 ```
 
-Accessoirement, la méthode `emit` prend en second paramètre la cible de l'événement. Typiquement, il s'agit de l'objet associé à l'événement. Cet objet est important car les abonnés auront un accès immédiat aux propriétés de l’objet et pourront les inspecter ou les changer à la volée.
+> **Note**  
+> Appelée sans argument, la fonction `event()` retourne l'instance partagée du gestionnaire d'événements (`EventManager`), ce qui permet aussi d'enregistrer des écouteurs à la volée :
+> ```php
+> event()->on('un_evenement', function ($event) {
+>     // ...
+> });
+> ```
+
+Accessoirement, `event()` (tout comme `emit()`) prend en second paramètre la cible de l'événement. Typiquement, il s'agit de l'objet associé à l'événement. Cet objet est important car les abonnés auront un accès immédiat aux propriétés de l’objet et pourront les inspecter ou les changer à la volée.
 
 ```php
 $user = User::create([...]);
 
-service('event')->emit('register', $user);
+event('register', $user);
 ```
 
-Au final, le troisième paramètre est un tableau associatif représentant des données d’événement supplémentaire. Ceci peut être toute donnée que vous considérez utile de passer pour que les écouteurs puissent agir sur eux.
+Au final, le troisième paramètre est un tableau associatif (ou un objet) représentant des données d’événement supplémentaires. Ceci peut être toute donnée que vous considérez utile de passer pour que les écouteurs puissent agir dessus.
 
 ```php
 $user = User::create([...]);
 
 // utilisateur créé via le formulaire d'inscription
-service('event')->emit('user.create', $user, [
+event('user.create', $user, [
     'via' => 'register-form'
 ]);
 
 // utilisateur créé via la page d'administration
-service('event')->emit('user.create', $user, [
+event('user.create', $user, [
     'via' => 'admin-add-form'
 ]);
 ```
 
-Une autre manière d'utiliser la méthode `emit` est de lui passer un objet `Event` comme unique paramètre. 
+Une autre manière d'utiliser `event()` (ou `emit()`) est de lui passer un objet `Event` comme premier paramètre. 
 
 ```php
 $user = User::create([...]);
@@ -137,7 +148,7 @@ $user = User::create([...]);
 $event = new \BlitzPHP\Event\Event('user.create', $user, [
     'via' => 'register-form'
 ]);
-service('event')->emit($event);
+event($event);
 ```
 
 Le constructeur de la classe `Event` prend les 3 paramètres tel que définis précédemment (nom, cible, arguments). De ce fait, l'exemple ci-dessus est équivalent au précédent.
@@ -172,7 +183,7 @@ Le constructeur de la classe `Event` prend les 3 paramètres tel que définis pr
 >
 > $event = new \App\Events\UserCreate($user, 'register-form');  
 >  
-> service('event')->emit($event);
+> event($event);
 > ```  
 
 <a name="comment-recuperer-la-cible-et-les-arguments-d-un-evenement"></a>
