@@ -199,6 +199,30 @@ php klinge config:publish log --config=handlers,context
 
 Le fichier généré dans `app/Config/log.php` ne contiendra alors que les clés `handlers` et `context` (avec leurs commentaires et imports associés). Pour toute autre clé non présente dans le fichier publié (par exemple `config('log.date_format')`), BlitzPHP bascule automatiquement sur les valeurs internes du framework ou du package d'origine — y compris pour les configurations sans schéma de validation.
 
+<a name="synchronisation-de-configuration"></a>
+### Synchronisation des nouvelles clés de configuration
+
+Lorsqu'une mise à jour du framework ou d'un package ajoute de nouvelles clés de premier niveau à un fichier de configuration déjà publié dans `app/Config/`, votre copie locale n'en a pas connaissance. La commande `config:sync` permet de détecter et de publier uniquement ces nouvelles clés :
+
+```bash
+# Lister les configurations publiées et leurs nouvelles clés disponibles
+php klinge config:sync --list
+
+# Synchroniser les nouvelles clés d'une configuration spécifique
+php klinge config:sync cache
+
+# Synchroniser uniquement certaines clés
+php klinge config:sync cache --keys=failover
+
+# Prévisualiser les ajouts sans modifier les fichiers
+php klinge config:sync --all --dry-run
+
+# Synchroniser toutes les configurations publiées ayant de nouvelles clés
+php klinge config:sync --all
+```
+
+Vos valeurs personnalisées, vos commentaires et vos appels `env()` existants sont intégralement préservés : seules les clés de premier niveau absentes (ainsi que leurs commentaires et imports `use` requis) sont ajoutées au fichier. Si la configuration demandée n'a pas encore été publiée dans `app/Config/`, `config:sync` vous invite à exécuter d'abord `php klinge config:publish <nom>`.
+
 <a name="mode-debug"></a>
 ## Mode Debug
 

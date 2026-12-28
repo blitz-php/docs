@@ -374,6 +374,35 @@ php klinge config:publish --all
 > **Note**  
 > Lorsqu'un fichier est publié partiellement avec `--config`, toutes les clés de premier niveau omises restent accessibles au runtime : BlitzPHP bascule automatiquement vers les valeurs internes du framework ou du package concerné.
 
+<a name="config-sync"></a>
+### `config:sync`
+
+Détecte et synchronise les nouvelles clés de configuration de premier niveau introduites par le framework ou les packages dans les fichiers déjà publiés dans `app/Config/`. Si aucun argument ni option `--list`/`--all` n'est fourni, un menu interactif propose les configurations à mettre à jour.
+
+<div class="overflow-auto">
+
+Argument / Option | Description
+----------------- | -----------
+`name` *(arg)* | Nom du fichier de configuration à synchroniser (ou plusieurs noms séparés par des virgules)
+`--list` *(opt)* | Liste les configurations publiées dans l'application et leurs nouvelles clés disponibles
+`--all` *(opt)* | Synchronise toutes les configurations publiées ayant de nouvelles clés
+`-k, --keys` *(opt)* | Clés de premier niveau à synchroniser, séparées par des virgules (utilisable sur un seul fichier à la fois)
+`--dry-run` *(opt)* | Prévisualise les clés qui seraient ajoutées sans modifier les fichiers
+`--namespace` *(opt)* | Filtre par namespace racine lors du listage ou avec `--all` (ex: `--namespace=BlitzPHP\\Database`)
+
+</div>
+
+```bash
+php klinge config:sync --list
+php klinge config:sync cache
+php klinge config:sync cache -k failover
+php klinge config:sync --all --dry-run
+php klinge config:sync --all
+```
+
+> **Note**  
+> `config:sync` préserve vos valeurs personnalisées, commentaires et appels `env()`, et importe automatiquement les instructions `use` manquantes nécessaires aux nouvelles clés. Si un fichier n'est pas encore publié dans `app/Config/`, utilisez d'abord `php klinge config:publish <nom>`.
+
 <a name="cache"></a>
 ## Cache (`Cache`)
 
